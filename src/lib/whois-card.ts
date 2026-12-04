@@ -1,12 +1,16 @@
 import { roleForPrefix } from './roles';
 
-const PROFILE_HOST = 'https://www.reseau-entrenous.fr/profil/';
+const PROFILE_HOST = 'https://ieg.entrenous.chat/profil/';
+const PROFILE_HOSTS = [
+  PROFILE_HOST,
+  'https://www.reseau-entrenous.fr/profil/',
+];
 const PREFIXES = '~&!@%+';
 const TOP_PREFIX = ['~', '&', '!', '@', '%', '+'];
 
 /** Public profile of a registered NickServ account. Guests have none. */
 export function profileUrl(account: string): string {
-  return PROFILE_HOST + encodeURIComponent(account);
+  return PROFILE_HOST + encodeURIComponent(account) + '/';
 }
 
 /** WHOIS "Profil: https://…/profil/Compte" — shown as a button, not as text. */
@@ -17,7 +21,8 @@ export function isProfileInfoLine(line: string): boolean {
 /** NickServ account named in a profile WHOIS line, or empty. */
 export function profileAccountFromLine(line: string): string {
   const body = line.trim().replace(/^profil\s*:\s*/i, '');
-  if (!body.toLowerCase().startsWith(PROFILE_HOST)) return '';
+  const lower = body.toLowerCase();
+  if (!PROFILE_HOSTS.some((host) => lower.startsWith(host))) return '';
   try {
     const name = decodeURIComponent(new URL(body).pathname.split('/').filter(Boolean).pop() || '');
     return name.trim();

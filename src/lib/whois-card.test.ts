@@ -3,8 +3,9 @@ import { connectingPlace, isProfileInfoLine, localCountryName, parseWhoisChannel
 
 describe('profile card helpers', () => {
   it('builds the public profile from the NickServ account', () => {
-    expect(profileUrl('Harry')).toBe('https://www.reseau-entrenous.fr/profil/Harry');
-    expect(isProfileInfoLine('Profil: https://www.reseau-entrenous.fr/profil/Harry')).toBe(true);
+    expect(profileUrl('Harry')).toBe('https://ieg.entrenous.chat/profil/Harry/');
+    expect(isProfileInfoLine('Profil: https://ieg.entrenous.chat/profil/Harry/')).toBe(true);
+    expect(profileAccountFromLine('Profil: https://ieg.entrenous.chat/profil/Harry/')).toBe('Harry');
     expect(profileAccountFromLine('Profil: https://www.reseau-entrenous.fr/profil/Harry')).toBe('Harry');
     expect(isProfileInfoLine('is connecting from France')).toBe(false);
   });

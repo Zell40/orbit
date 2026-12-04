@@ -1,9 +1,9 @@
-// Fetch the user's WordPress profile (ASL + account) from reseau-entrenous.fr
-// BEFORE IRC USER (same source MonIdentité POSTs in the handoff). No post-connect SETNAME.
+// Fetch the public EntreNous profile (ASL + account) from ieg.entrenous.chat
+// BEFORE IRC USER. Same-origin PHP proxies are the fallback. No post-connect SETNAME.
 import { formatProfileGecos, parseProfileGecos } from '@/lib/profile-gecos';
 import { rememberAvatar } from '@/platform/avatars';
 
-const WP_PROFILE = 'https://www.reseau-entrenous.fr/wp-json/entrenous/v1/profile';
+const SITE_PROFILE = 'https://ieg.entrenous.chat/compte/profil.json';
 const gecosCache = new Map<string, string>();
 const profileCache = new Map<string, WpProfile>();
 
@@ -88,7 +88,7 @@ function parseWpProfile(j: unknown): WpProfile | undefined {
 function profileUrls(account: string): string[] {
   const q = `account=${encodeURIComponent(account)}`;
   return [
-    `${WP_PROFILE}?${q}`,
+    `${SITE_PROFILE}?${q}`,
     `/accounts/api/profile_gecos/?${q}`,
     `/app/accounts/api/profile_gecos/?${q}`,
   ];

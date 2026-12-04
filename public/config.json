@@ -29,15 +29,16 @@
   },
   "branding": {
     "name": "EntreNous",
-    "icon": "https://www.reseau-entrenous.fr/wp-content/uploads/2021/11/icone_ren.png",
-    "logo": "https://www.reseau-entrenous.fr/wp-content/uploads/2021/11/logo_ren_grand.png",
+    "icon": "/app/icon-192.png",
+    "logo": "/app/icon-192.png",
     "url": "https://www.entrenous.chat",
     "tagline": "Tchat des Electricien(ne)s et Gazier(e)s Français(es),",
     "taglineEm": "nous vous accueillons maintenant!",
     "subtitle": "Tchat français en direct. Choisissez un pseudo, et vous y êtes.",
-    "projectUrl": "https://www.reseau-entrenous.fr/articles/NouveauWebchat",
-    "registerUrl": "https://www.reseau-entrenous.fr/register/",
-    "loginUrl": "https://www.reseau-entrenous.fr/login/",
+    "projectUrl": "https://ieg.entrenous.chat/aide/webchat/",
+    "registerUrl": "https://ieg.entrenous.chat/compte/creer/",
+    "loginUrl": "https://ieg.entrenous.chat/compte/connexion/",
+    "identityUrl": "https://ieg.entrenous.chat/compte/identite/",
     "links": [],
     "accent": ""
   },
@@ -169,7 +170,7 @@
         "bot": "AideMoi",
         "channel": "#Aide.chat",
         "links": [
-          { "label": "Aide sur le site", "url": "https://www.reseau-entrenous.fr/aide/" }
+          { "label": "Aide sur le site", "url": "https://ieg.entrenous.chat/aide/" }
         ]
       },
       {
@@ -179,7 +180,7 @@
         "bot": "SignalMoi",
         "channel": "#Signalement.chat",
         "links": [
-          { "label": "Aide signalement", "url": "https://www.reseau-entrenous.fr/salons/salon-signalement/" }
+          { "label": "Aide signalement", "url": "https://ieg.entrenous.chat/signalement/" }
         ]
       },
       {
@@ -189,7 +190,7 @@
         "bot": "EcoutE",
         "channel": "#Idees.chat",
         "links": [
-          { "label": "Le réseau EntreNous", "url": "https://www.reseau-entrenous.fr/" }
+          { "label": "Le réseau EntreNous", "url": "https://ieg.entrenous.chat/" }
         ]
       }
     ]
@@ -197,16 +198,16 @@
   "plugins": [
     { "url": "/app/plugins/third/orbit-clock.js", "sandbox": true, "permissions": ["none"] },
     { "url": "/app/plugins/third/orbit-radio.js?v=5", "sandbox": true, "permissions": ["storage", "irc"] },
-    "/app/plugins/third/orbit-helpdesk/orbit-helpdesk.js?v=4",
+    "/app/plugins/third/orbit-helpdesk/orbit-helpdesk.js?v=6",
     "/app/plugins/third/orbit-copy.js",
     "/app/plugins/third/orbit-invite.js",
     "/app/plugins/third/orbit-navbar.js",
     "/app/plugins/third/orbit-ircop.js",
     "/app/plugins/third/orbit-room-gallery/orbit-room-gallery.js?v=38",
-    "/app/plugins/third/orbit-helpserv-welcome/orbit-helpserv-welcome.js?v=9",
-    "/app/plugins/third/orbit-anope/orbit-anope.js?v=11",
+    "/app/plugins/third/orbit-helpserv-welcome/orbit-helpserv-welcome.js?v=11",
+    "/app/plugins/third/orbit-anope/orbit-anope.js?v=12",
     "/app/plugins/third/orbit-chanserv/orbit-chanserv.js?v=96",
-    "/app/plugins/third/orbit-conference/orbit-conference.js?v=50",
+    "/app/plugins/third/orbit-conference/orbit-conference.js?v=61",
     "/app/plugins/third/orbit-petitbac/orbit-petitbac.js?v=77",
     "/app/plugins/third/orbit-echecs/orbit-echecs.js?v=55",
     "/app/plugins/third/orbit-harrypotter/orbit-harrypotter.js?v=6",

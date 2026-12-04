@@ -7,20 +7,20 @@ describe('fetchProfileGecos', () => {
 
   it('reads the public WordPress profile before any PHP proxy', async () => {
     const fetch = vi.fn(async (url: string) => {
-      if (String(url).includes('wp-json/entrenous/v1/profile')) {
+      if (String(url).includes('compte/profil.json')) {
         return { ok: true, json: async () => ({ exists: true, age: 40, sexe: ['Homme'], ville: 'Paris' }) };
       }
       return { ok: false, json: async () => ({}) };
     });
     vi.stubGlobal('fetch', fetch);
     await expect(fetchProfileGecos('Jessie')).resolves.toBe('40 - Homme - Paris');
-    expect(String(fetch.mock.calls[0]![0])).toContain('wp-json/entrenous/v1/profile');
+    expect(String(fetch.mock.calls[0]![0])).toContain('compte/profil.json');
     expect(String(fetch.mock.calls[0]![0])).toContain('account=Jessie');
   });
 
   it('falls back to the same-origin proxy when WP is unreachable', async () => {
     const fetch = vi.fn(async (url: string) => {
-      if (String(url).includes('wp-json')) throw new Error('cors');
+      if (String(url).includes('compte/profil.json')) throw new Error('cors');
       if (String(url).includes('/accounts/api/profile_gecos/')) {
         return { ok: true, json: async () => ({ ok: true, realname: '41 - Femme - Lyon' }) };
       }
@@ -40,7 +40,7 @@ describe('fetchProfileGecos', () => {
 
   it('reads WordPress account fields from the public profile API', async () => {
     const fetch = vi.fn(async (url: string) => {
-      if (String(url).includes('wp-json/entrenous/v1/profile')) {
+      if (String(url).includes('compte/profil.json')) {
         return {
           ok: true,
           json: async () => ({
@@ -50,7 +50,7 @@ describe('fetchProfileGecos', () => {
             age: 40,
             sexe: 'Homme',
             ville: 'Paris',
-            profile_url: 'https://www.reseau-entrenous.fr/user/zell/',
+            profile_url: 'https://ieg.entrenous.chat/profil/zell/',
             registered: '2012-03-14',
           }),
         };
@@ -65,14 +65,14 @@ describe('fetchProfileGecos', () => {
       age: '40',
       gender: 'Homme',
       city: 'Paris',
-      profileUrl: 'https://www.reseau-entrenous.fr/user/zell/',
+      profileUrl: 'https://ieg.entrenous.chat/profil/zell/',
       registered: '2012-03-14',
     });
   });
 
   it('publishes the profile photo for the member list and the footer', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-      if (String(url).includes('wp-json/entrenous/v1/profile')) {
+      if (String(url).includes('compte/profil.json')) {
         return {
           ok: true,
           json: async () => ({
@@ -91,7 +91,7 @@ describe('fetchProfileGecos', () => {
 
   it('fills ASL from the same-origin proxy realname', async () => {
     const fetch = vi.fn(async (url: string) => {
-      if (String(url).includes('wp-json')) throw new Error('cors');
+      if (String(url).includes('compte/profil.json')) throw new Error('cors');
       if (String(url).includes('/accounts/api/profile_gecos/')) {
         return { ok: true, json: async () => ({ ok: true, exists: true, realname: '33 - Femme - Lyon' }) };
       }

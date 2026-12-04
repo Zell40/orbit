@@ -120,7 +120,7 @@ export function ProfileSection() {
             <div className="scard__body">
               <dl className="srv-info">
                 <InfoRow label={t('settings.wpProfile.login')} value={login || dash} />
-                <InfoRow label={t('settings.wpProfile.site')} value="reseau-entrenous.fr" />
+                <InfoRow label={t('settings.wpProfile.site')} value="ieg.entrenous.chat" />
                 {registered ? <InfoRow label={t('settings.wpProfile.registered')} value={registered} /> : null}
               </dl>
               {(profileUrl || identityUrl) && (
