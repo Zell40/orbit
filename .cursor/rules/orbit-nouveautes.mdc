@@ -1,0 +1,19 @@
+---
+description: Chaque changement visible du tchat devient une ligne du bloc Nouveautés
+alwaysApply: true
+---
+
+# Nouveautés du tchat
+
+Le bloc « Nouveautés » lit `/app/updates.json`, produit au build depuis
+`git log`, puis complété au déploiement avec les commits d’entrenous-orbit.
+Le panneau en affiche les 5 plus récentes.
+
+À chaque changement visible :
+
+- Le message de commit proposé est la phrase affichée. Français, une ligne,
+  ce que la personne voit.
+- Pas de noms de fichiers, de `?v=`, ni de détail interne.
+- Exemple : `Garde les avatars des messages ronds.`
+
+Sans ce message, puis un commit et un déploiement, la ligne n’apparaît pas.
