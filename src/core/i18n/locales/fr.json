@@ -1074,6 +1074,7 @@
     "appUpdateWhatsNew": "Nouveautés",
     "appUpdateNotesLoading": "Chargement des nouveautés…",
     "appUpdateNotesEmpty": "Corrections et améliorations diverses.",
+    "appUpdateDismiss": "Fermer",
     "pushPromptTitle": "Alertes hors de l’app",
     "pushPromptBody": "Reçois tes MP et mentions sur ce téléphone même quand Orbit est fermé. Tu pourras les désactiver dans Réglages.",
     "pushPromptEnable": "Activer",

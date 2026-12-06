@@ -5,6 +5,11 @@ import { applyAppUpdate, fetchUpdateNotes, onAppUpdate, type UpdateNote } from '
 
 const LATEST_NOTES = 5;
 
+function sameNotes(a: UpdateNote[] | null, b: UpdateNote[]): boolean {
+  if (!a || a.length !== b.length) return false;
+  return a.every((n, i) => n.date === b[i].date && n.fr === b[i].fr && n.en === b[i].en);
+}
+
 function formatNoteDate(iso: string | undefined, lang: string): string {
   if (!iso) return '';
   const d = new Date(`${iso}T12:00:00`);
@@ -14,22 +19,28 @@ function formatNoteDate(iso: string | undefined, lang: string): string {
 
 export function AppUpdateBanner() {
   const { t, i18n } = useTranslation();
-  const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState<UpdateNote[] | null>(null);
-  const [notesBusy, setNotesBusy] = useState(false);
+  // revision is the deploy id currently on offer. closed keeps a dismissed id
+  // so the same deploy cannot pop the card back open; a new id shows it again.
+  const [revision, setRevision] = useState('');
+  const [closed, setClosed] = useState('');
+  const show = revision !== '' && revision !== closed;
 
-  useEffect(() => onAppUpdate(() => setShow(true)), []);
+  useEffect(() => onAppUpdate((id) => setRevision(id || 'waiting')), []);
 
+  // One read when this deploy's panel appears. No timer: the next deploy
+  // shows the panel again and reads the notes for that version.
   useEffect(() => {
-    if (!show || !open || notes !== null) return;
+    if (!show) return;
     let cancelled = false;
-    setNotesBusy(true);
+    setNotes(null);
     void fetchUpdateNotes().then((list) => {
-      if (!cancelled) { setNotes(list); setNotesBusy(false); }
+      if (cancelled) return;
+      setNotes((prev) => (sameNotes(prev, list) ? prev : list));
     });
     return () => { cancelled = true; };
-  }, [show, open, notes]);
+  }, [show, revision]);
 
   if (!show) return null;
 
@@ -54,6 +65,14 @@ export function AppUpdateBanner() {
           <p id="appupd-title" className="appupd__title">{t('banners.appUpdateTitle')}</p>
           <p className="appupd__body">{t('banners.appUpdateBody')}</p>
         </div>
+        <button
+          type="button"
+          className="appupd__x"
+          aria-label={t('banners.appUpdateDismiss')}
+          onClick={() => setClosed(revision)}
+        >
+          <Icon name="close" size={16} />
+        </button>
       </div>
 
       {open && (
@@ -62,11 +81,11 @@ export function AppUpdateBanner() {
             <Icon name="info" size={15} />
             {t('banners.appUpdateWhatsNew')}
           </p>
-          {notesBusy && <p className="appupd__more-empty">{t('banners.appUpdateNotesLoading')}</p>}
-          {!notesBusy && noteLines.length === 0 && (
+          {notes === null && <p className="appupd__more-empty">{t('banners.appUpdateNotesLoading')}</p>}
+          {notes !== null && noteLines.length === 0 && (
             <p className="appupd__more-empty">{t('banners.appUpdateNotesEmpty')}</p>
           )}
-          {!notesBusy && noteLines.length > 0 && (
+          {notes !== null && noteLines.length > 0 && (
             <ul className="appupd__list">
               {noteLines.map((line) => (
                 <li key={`${line.iso}-${line.text}`}>

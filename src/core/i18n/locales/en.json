@@ -1073,6 +1073,7 @@
     "appUpdateWhatsNew": "What's new",
     "appUpdateNotesLoading": "Loading updates…",
     "appUpdateNotesEmpty": "Assorted fixes and improvements.",
+    "appUpdateDismiss": "Close",
     "pushPromptTitle": "Alerts outside the app",
     "pushPromptBody": "Get DMs and mentions on this phone even when Orbit is closed. You can turn this off later in Settings.",
     "pushPromptEnable": "Enable",

@@ -7,13 +7,14 @@ const UPDATE_EVT = 'orbit-app-update';
 
 export type UpdateNote = { fr?: string; en?: string; date?: string };
 
-function announceUpdate() {
-  window.dispatchEvent(new Event(UPDATE_EVT));
+function announceUpdate(id = ''): void {
+  window.dispatchEvent(new CustomEvent(UPDATE_EVT, { detail: id }));
 }
 
-export function onAppUpdate(fn: () => void): () => void {
-  window.addEventListener(UPDATE_EVT, fn);
-  return () => window.removeEventListener(UPDATE_EVT, fn);
+export function onAppUpdate(fn: (id: string) => void): () => void {
+  const handler = (ev: Event) => fn((ev as CustomEvent<string>).detail || '');
+  window.addEventListener(UPDATE_EVT, handler);
+  return () => window.removeEventListener(UPDATE_EVT, handler);
 }
 
 async function deployedCommit(): Promise<string> {
@@ -44,13 +45,15 @@ async function watchDeployedStamp(): Promise<void> {
   if (now === deployBaseline) return;
   deployBaseline = now;
   try { sessionStorage.setItem(seenKey(now), '1'); } catch { /* private mode */ }
-  announceUpdate();
+  announceUpdate(now);
 }
 
 /** Release notes for the update popup. The build emits updates.json from git log. */
 export async function fetchUpdateNotes(): Promise<UpdateNote[]> {
   try {
-    const r = await fetch('/app/updates.json', { cache: 'no-store' });
+    // Cache-bust: a proxy can keep updates.json even when the browser asks
+    // for no-store, so a deploy's new lines would stay invisible until reload.
+    const r = await fetch(`/app/updates.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) return [];
     const j = (await r.json()) as { items?: UpdateNote[] };
     if (!Array.isArray(j?.items)) return [];
@@ -109,7 +112,7 @@ async function offerWaitingUpdate(reg: ServiceWorkerRegistration): Promise<void>
     }
     sessionStorage.setItem(key, '1');
   } catch { /* private mode — still announce */ }
-  announceUpdate();
+  announceUpdate(commit || 'waiting');
 }
 
 export function registerAppUpdates(): void {
@@ -133,7 +136,7 @@ export function registerAppUpdates(): void {
           void (async () => {
             const commit = await deployedCommit();
             try { sessionStorage.setItem(seenKey(commit), '1'); } catch { /* ignore */ }
-            announceUpdate();
+            announceUpdate(commit || 'waiting');
           })();
         };
         w.addEventListener('statechange', check);
