@@ -676,6 +676,7 @@ export function ChanAdminModal() {
 
   const pluginUi = usePluginRegistry((s) => s.ui);
   const pluginSections = pluginUi.filter((u) => u.slot === 'chanadmin_section');
+  const topicExtras = pluginUi.filter((u) => u.slot === 'chanadmin_topic');
   const startSection = pluginSections.find((p) => {
     try { return !!p.meta?.attention?.(); } catch { return false; }
   })?.id || 'personal';
@@ -815,6 +816,9 @@ export function ChanAdminModal() {
               {buffer.topicAt ? <span className="ca-topicby__when"> · {ago(buffer.topicAt, locale)}</span> : null}
             </div>
           ) : null}
+          {topicExtras.map((u) => (
+            <PluginBoundary key={u.id} render={u.render} label="chanadmin_topic" />
+          ))}
         </div>
         <div className="ca-main">
           <div className="ca-tabs" role="tablist">
