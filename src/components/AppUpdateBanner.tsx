@@ -5,11 +5,6 @@ import { applyAppUpdate, fetchUpdateNotes, onAppUpdate, type UpdateNote } from '
 
 const LATEST_NOTES = 5;
 
-function sameNotes(a: UpdateNote[] | null, b: UpdateNote[]): boolean {
-  if (!a || a.length !== b.length) return false;
-  return a.every((n, i) => n.date === b[i].date && n.fr === b[i].fr && n.en === b[i].en);
-}
-
 function formatNoteDate(iso: string | undefined, lang: string): string {
   if (!iso) return '';
   const d = new Date(`${iso}T12:00:00`);
@@ -21,6 +16,7 @@ export function AppUpdateBanner() {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState<UpdateNote[] | null>(null);
+  const [notesFor, setNotesFor] = useState('');
   // revision is the deploy id currently on offer. closed keeps a dismissed id
   // so the same deploy cannot pop the card back open; a new id shows it again.
   const [revision, setRevision] = useState('');
@@ -34,10 +30,10 @@ export function AppUpdateBanner() {
   useEffect(() => {
     if (!show) return;
     let cancelled = false;
-    setNotes(null);
     void fetchUpdateNotes().then((list) => {
       if (cancelled) return;
-      setNotes((prev) => (sameNotes(prev, list) ? prev : list));
+      setNotes(list);
+      setNotesFor(revision);
     });
     return () => { cancelled = true; };
   }, [show, revision]);
@@ -45,6 +41,7 @@ export function AppUpdateBanner() {
   if (!show) return null;
 
   const lang = (i18n.language || 'fr').slice(0, 2).toLowerCase();
+  const notesReady = notesFor === revision && notes !== null;
   const noteLines = [...(notes || [])]
     .reverse()
     .map((n: UpdateNote) => ({
@@ -81,11 +78,11 @@ export function AppUpdateBanner() {
             <Icon name="info" size={15} />
             {t('banners.appUpdateWhatsNew')}
           </p>
-          {notes === null && <p className="appupd__more-empty">{t('banners.appUpdateNotesLoading')}</p>}
-          {notes !== null && noteLines.length === 0 && (
+          {!notesReady && <p className="appupd__more-empty">{t('banners.appUpdateNotesLoading')}</p>}
+          {notesReady && noteLines.length === 0 && (
             <p className="appupd__more-empty">{t('banners.appUpdateNotesEmpty')}</p>
           )}
-          {notes !== null && noteLines.length > 0 && (
+          {notesReady && noteLines.length > 0 && (
             <ul className="appupd__list">
               {noteLines.map((line) => (
                 <li key={`${line.iso}-${line.text}`}>
