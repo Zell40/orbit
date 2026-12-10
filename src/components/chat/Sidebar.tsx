@@ -237,6 +237,7 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const mirc = useTheme().startsWith('yomirc');
+  const brand = getConfig().branding;
 
   const match = (n: string) => n.toLowerCase().includes(q.trim().toLowerCase());
   const searching = !!q.trim();
@@ -264,17 +265,22 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
       {/* Plugin banners above Accueil (e.g. contrôle parental). */}
       {sidebarItems.filter((u) => u.slot === 'sidebar_item').map((u) => <PluginBoundary key={u.id} render={u.render} label="sidebar_item" />)}
       <div className="side-top">
-        <h2 className="side-title">{t('nav.home')}</h2>
-        <button className="side-compose" title={t('sidebar.newChat')} aria-label={t('sidebar.newChat')} onClick={() => setModal('join')}>+</button>
-        {/* mIRC toolbar: a channels-list button (the vertical Explore CTA is hidden in the switchbar). */}
-        {mirc && <button className="side-compose side-explore" title={t('nav.explore')} aria-label={t('nav.explore')} onClick={() => setModal('explore')}>☰</button>}
+        <a className="side-brand" href={brand.url || '/'} target="_blank" rel="noreferrer" aria-label={brand.name}>
+          <img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" />
+          <span className="side-brand__name">{brand.name}<span className="side-brand__chat">.chat</span></span>
+        </a>
       </div>
 
       {getConfig().features.multiNetwork && <NetworkTabs />}
 
-      <div className="side-search">
-        <span className="side-search__icon"><Icon name="search" size={14} /></span>
-        <input name="room-filter" type="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('sidebar.search')} aria-label={t('sidebar.search')} />
+      <div className="side-tools">
+        <div className="side-search">
+          <span className="side-search__icon"><Icon name="search" size={14} /></span>
+          <input name="room-filter" type="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('sidebar.search')} aria-label={t('sidebar.search')} />
+        </div>
+        <button className="side-compose" title={t('sidebar.newChat')} aria-label={t('sidebar.newChat')} onClick={() => setModal('join')}>+</button>
+        {/* mIRC toolbar: a channels-list button (the vertical Explore CTA is hidden in the switchbar). */}
+        {mirc && <button className="side-compose side-explore" title={t('nav.explore')} aria-label={t('nav.explore')} onClick={() => setModal('explore')}>☰</button>}
       </div>
 
       <div className="pills">

@@ -82,12 +82,12 @@
   overflow-x: auto; overflow-y: hidden; padding: 2px 3px;
   border: 0; box-shadow: inset 1px 1px 0 var(--mirc-light), inset -1px -1px 0 var(--mirc-shadow);
 }
-[data-theme^="yomirc"] .side-title,
+[data-theme^="yomirc"] .side-top,
 [data-theme^="yomirc"] .side-search,
 [data-theme^="yomirc"] .pills,
 [data-theme^="yomirc"] .rooms-h,
 [data-theme^="yomirc"] .room-discover { display: none; }
-[data-theme^="yomirc"] .side-top { flex: none; padding: 0; gap: 3px; }
+[data-theme^="yomirc"] .side-tools { flex: none; margin: 0; gap: 3px; }
 [data-theme^="yomirc"] .side-compose { border-radius: 0; box-shadow: inset 1px 1px 0 var(--mirc-light), inset -1px -1px 0 var(--mirc-shadow); }
 
 /* Rooms → horizontal window buttons (the switchbar) */

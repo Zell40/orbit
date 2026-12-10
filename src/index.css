@@ -730,12 +730,16 @@ input, textarea { font-family: inherit; }
 
 /* ============ SIDEBAR (room list) ============ */
 .sidebar { display: flex; flex-direction: column; min-width: 0; background: var(--bg); border-right: 1px solid var(--border); }
-.side-top { display: flex; align-items: center; gap: .5rem; padding: .8rem .8rem .5rem; }
-.side-title { margin: 0; font-size: 1.12rem; font-weight: 800; letter-spacing: -.02em; flex: 1; }
+.side-top { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem .35rem; }
+.side-brand { display: flex; align-items: center; gap: .4rem; min-width: 0; color: inherit; text-decoration: none; }
+.side-brand img { height: 40px; width: auto; flex: none; display: block; object-fit: contain; }
+.side-brand__name { min-width: 0; font-weight: 750; font-style: italic; font-size: 1.05rem; letter-spacing: -.03em; color: #1557d6; line-height: 1; white-space: nowrap; }
+.side-brand__chat { font-style: normal; font-weight: 700; font-size: .62em; color: #fff; background: #1d4ed8; border-radius: .45rem .45rem .45rem .12rem; padding: .08rem .32rem .12rem; margin-left: .22rem; letter-spacing: 0; }
 .side-compose { width: 34px; height: 34px; flex: none; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-soft); color: var(--muted); font-size: 1rem; transition: background .14s, color .14s; }
 .side-compose:hover { background: var(--accent-soft); color: var(--accent-d); border-color: rgba(20,82,204,.35); }
 
-.side-search { position: relative; margin: .1rem .8rem .55rem; }
+.side-tools { display: flex; align-items: center; gap: .4rem; margin: .1rem .8rem .55rem; }
+.side-search { position: relative; flex: 1; min-width: 0; margin: 0; }
 .side-search__icon { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); display: inline-flex; opacity: .55; pointer-events: none; }
 .side-search input {
   width: 100%; padding: .58rem .8rem .58rem 2.1rem; font-size: .92rem; color: var(--ink);
