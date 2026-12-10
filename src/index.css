@@ -4227,3 +4227,35 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 ::view-transition-old(chatview) { animation-name: vt-chat-out; }
 @keyframes vt-chat-in  { from { opacity: 0; transform: translateY(6px); } }
 @keyframes vt-chat-out { to   { opacity: 0; transform: translateY(-4px); } }
+
+.account-create {
+  position: fixed; inset: 0; z-index: 240; display: grid; place-items: center;
+  padding: clamp(.6rem, 2vw, 1.4rem); background: rgba(0,0,0,.45);
+}
+.account-create__box {
+  width: min(40rem, 100%); height: min(860px, 92vh);
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--bg); border: 1px solid var(--border-2); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 40px 110px -28px rgba(0,0,0,.55);
+}
+.account-create__head {
+  display: flex; align-items: center; gap: .6rem; flex: none;
+  padding: .85rem 1rem; border-bottom: 1px solid var(--border);
+}
+.account-create__head h2 { margin: 0; flex: 1; font-size: 1.05rem; font-weight: 800; }
+.account-create__close {
+  width: 34px; height: 34px; border: 0; border-radius: 9px; cursor: pointer;
+  background: var(--bg-soft-2); color: var(--muted); font-size: .85rem;
+}
+.account-create__close:hover { background: var(--danger); color: #fff; }
+.account-create__frame {
+  width: 100%; height: min(560px, 68vh); min-height: 420px; flex: none;
+  border: 0; border-radius: 16px; background: #f3efe6;
+}
+.account-create__box .account-create__frame {
+  flex: 1 1 auto; height: auto; min-height: 0; border-radius: 0;
+}
+@media (max-width: 700px) {
+  .account-create { padding: 0; }
+  .account-create__box { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; }
+}

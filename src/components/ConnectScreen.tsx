@@ -13,6 +13,7 @@ import { bouncerConnectOpts, loadBouncerPrefs, saveBouncerSession, zncPass } fro
 import { peekDirectReconnect, clearDirectReconnect } from '../core/direct-reconnect';
 import { loadResume } from '../core/resume';
 import { usePhoneUi } from '../ui/phone-ui';
+import { AccountCreateOverlay } from './AccountCreateFrame';
 
 /** Merge ?query and a hash that was accidentally created by an unencoded `#` in `channel=#salon`. */
 function queryBag(): URLSearchParams {
@@ -326,6 +327,7 @@ export function ConnectScreen() {
   const phone = usePhoneUi();
   const [faq, setFaq] = useState<string | null>(null);
   const [recover, setRecover] = useState(false);
+  const [create, setCreate] = useState(false);
   const connect = useActiveChat((s) => s.connect);
   const status = useActiveChat((s) => s.status);
   const connectFail = useActiveChat((s) => s.connectFail);
@@ -750,7 +752,7 @@ export function ConnectScreen() {
         <div className="cjoin__links">
           {cfg.features.register && (
             <>
-              <button type="button" className="primary" onClick={() => setFaq('register')}>{t('connect.createButton')}</button>
+              <button type="button" className="primary" onClick={() => (cfg.branding.registerUrl ? setCreate(true) : setFaq('register'))}>{t('connect.createButton')}</button>
               <span className="d">·</span>
               <button type="button" onClick={() => setRecover(true)}>{t('connect.forgotButton')}</button>
               <span className="d">·</span>
@@ -770,6 +772,13 @@ export function ConnectScreen() {
       {!phone && <LiveFeed chan={chan} />}
 
       {faq !== null && <FaqOverlay focus={faq} onClose={() => setFaq(null)} />}
+      {create && (
+        <AccountCreateOverlay
+          nick={nick}
+          onClose={() => setCreate(false)}
+          onCreated={(name) => setNick(name)}
+        />
+      )}
       {recover && (
         <RecoverOverlay
           onClose={() => setRecover(false)}

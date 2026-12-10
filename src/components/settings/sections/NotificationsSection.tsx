@@ -8,6 +8,7 @@ import { setGaConsent } from '@/core/ga';
 import { ToggleRow } from '../rows';
 import { PushDevicesList } from './PushDevicesList';
 import { Modal } from '@/components/modals/Modal';
+import { AccountCreateOverlay } from '@/components/AccountCreateFrame';
 
 // Withdraw / grant Google Analytics consent (only shown when GA is configured).
 function AnalyticsRow() {
@@ -36,11 +37,13 @@ function PushRow() {
   const { t } = useTranslation();
   const client = useActiveChat((s) => s.client);
   const account = useActiveChat((s) => s.account);
+  const nick = useActiveChat((s) => s.nick);
   const supported = isPushSupported();
   const [on, setOn] = useState(pushEnabledPref());
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [askAccount, setAskAccount] = useState(false);
+  const [create, setCreate] = useState(false);
   const hasVapid = !!client?.server.vapid;
   const browserDenied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
   const deniedHint = isStandalonePwa()
@@ -109,12 +112,13 @@ function PushRow() {
           <div className="modal__actions">
             <button type="button" className="upbtn" onClick={() => setAskAccount(false)}>{t('modals.closeButton')}</button>
             {registerUrl ? (
-              <a className="upbtn upbtn--primary" href={registerUrl} target="_blank" rel="noopener noreferrer"
-                onClick={() => setAskAccount(false)}>{t('connect.createButton')}</a>
+              <button type="button" className="upbtn upbtn--primary"
+                onClick={() => { setAskAccount(false); setCreate(true); }}>{t('connect.createButton')}</button>
             ) : null}
           </div>
         </Modal>
       )}
+      {create && <AccountCreateOverlay nick={nick} onClose={() => setCreate(false)} />}
     </div>
   );
 }

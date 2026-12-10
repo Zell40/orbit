@@ -7,6 +7,7 @@ import { Turnstile } from '@/components/Turnstile';
 import { useActiveChat, activeStore } from '@/core/networks';
 import { ChangeNickField } from '../ChangeNickField';
 import { Icon } from '@/components/Icon';
+import { AccountCreateFrame } from '@/components/AccountCreateFrame';
 import {
   fetchNickServHelp, fetchNickServList,
   nickServAjoinAdd, nickServAjoinDel, mergeAlistAndAjoin,
@@ -92,11 +93,13 @@ export function AccountSection() {
     );
   }
 
-  // Not logged in → login / register switcher. Registration needs BOTH the build
-  // to enable it AND the server to advertise draft/account-registration; otherwise
-  // REGISTER would just come back as an unknown command (e.g. a leaner ircd).
-  const canRegister = getConfig().features.register
+  // EntreNous: the Django form, as soon as the chat is connected.
+  // Other deploys keep IRCv3 REGISTER when the server advertises the cap.
+  const registerUrl = (getConfig().branding.registerUrl || '').trim();
+  const siteRegister = getConfig().features.register && status === 'registered' && !!registerUrl;
+  const ircRegister = getConfig().features.register
     && status === 'registered' && !!client?.ircv3.hasCap('draft/account-registration');
+  const canRegister = siteRegister || ircRegister;
   return (
     <>
       {canRegister && (
@@ -135,6 +138,8 @@ export function AccountSection() {
             </div>
           </div>
         </div>
+      ) : siteRegister ? (
+        <AccountCreateFrame nick={nick} />
       ) : (
         <RegisterForm />
       )}
