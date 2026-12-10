@@ -4250,7 +4250,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .account-create__close:hover { background: var(--danger); color: #fff; }
 .account-create__frame {
   width: 100%; height: min(560px, 68vh); min-height: 420px; flex: none;
-  border: 0; border-radius: 16px; background: #f3efe6;
+  border: 0; border-radius: 16px; background: transparent;
 }
 .account-create__box .account-create__frame {
   flex: 1 1 auto; height: auto; min-height: 0; border-radius: 0;
