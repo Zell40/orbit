@@ -451,6 +451,7 @@
       "accountPlaceholder": "Account name",
       "passwordPlaceholder": "Password",
       "loginIntro": "Log in to your registered account, whatever your current nickname — we rename you automatically.",
+      "siteKnown": "You're already {{nick}} on the site. Enter that account's password — the chat will take this nickname.",
       "update": "Update",
       "updating": "Updating…",
       "leaveChat": "Leave chat",

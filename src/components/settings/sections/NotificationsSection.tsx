@@ -38,6 +38,7 @@ function PushRow() {
   const client = useActiveChat((s) => s.client);
   const account = useActiveChat((s) => s.account);
   const nick = useActiveChat((s) => s.nick);
+  const openSettings = useActiveChat((s) => s.openSettings);
   const supported = isPushSupported();
   const [on, setOn] = useState(pushEnabledPref());
   const [busy, setBusy] = useState(false);
@@ -118,7 +119,13 @@ function PushRow() {
           </div>
         </Modal>
       )}
-      {create && <AccountCreateOverlay nick={nick} onClose={() => setCreate(false)} />}
+      {create && (
+        <AccountCreateOverlay
+          nick={nick}
+          onClose={() => setCreate(false)}
+          onAlready={() => { setCreate(false); openSettings('compte'); }}
+        />
+      )}
     </div>
   );
 }

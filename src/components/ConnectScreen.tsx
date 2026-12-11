@@ -777,6 +777,7 @@ export function ConnectScreen() {
           nick={nick}
           onClose={() => setCreate(false)}
           onCreated={(name) => setNick(name)}
+          onAlready={(name) => { setNick(name); setCreate(false); }}
         />
       )}
       {recover && (

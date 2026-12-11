@@ -451,6 +451,7 @@
       "accountPlaceholder": "Nom du compte",
       "passwordPlaceholder": "Mot de passe",
       "loginIntro": "Identifie-toi à ton compte enregistré, quel que soit ton pseudo actuel — on te renomme automatiquement.",
+      "siteKnown": "Tu es déjà {{nick}} sur le site. Entre le mot de passe de ce compte : le tchat prendra ce pseudo.",
       "update": "Mettre à jour",
       "updating": "Maj…",
       "leaveChat": "Quitter le tchat",
