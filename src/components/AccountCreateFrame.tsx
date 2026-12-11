@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getConfig } from '@/core/config';
 import { useThemeStore } from '@/themes';
@@ -16,41 +16,20 @@ function orbitThemeVars(): Record<string, string> {
   return vars;
 }
 
-export const SITE_ACCOUNT_KEY = 'entrenous-site-account';
-
-export function isPlaceholderNick(nick: string): boolean {
-  const name = nick.trim();
-  return !name || /^enuser\|/i.test(name) || /^guest/i.test(name);
-}
-
-export function rememberSiteAccount(username: string): string {
-  const name = username.trim().slice(0, 30);
-  if (!name) return '';
-  try { sessionStorage.setItem(SITE_ACCOUNT_KEY, name); } catch { /* navigation privée */ }
-  return name;
-}
-
-export function readSiteAccount(): string {
-  try { return (sessionStorage.getItem(SITE_ACCOUNT_KEY) || '').trim().slice(0, 30); }
-  catch { return ''; }
-}
-
 export function accountCreateUrl(nick: string): string {
   const base = (getConfig().branding.registerUrl || `${SITE_ORIGIN}/compte/creer/`).trim();
   const url = new URL(base, window.location.href);
   url.searchParams.set('embed', '1');
   const name = nick.trim();
-  if (name && !isPlaceholderNick(name)) url.searchParams.set('username', name.slice(0, 150));
+  if (name) url.searchParams.set('username', name.slice(0, 150));
   return url.toString();
 }
 
 /** Le formulaire Django, tel quel. Le mot de passe ne sort pas de l'iframe. */
-export function AccountCreateFrame({ nick, onAlready }: { nick: string; onAlready?: (username: string) => void }) {
+export function AccountCreateFrame({ nick }: { nick: string }) {
   const { t } = useTranslation();
   const [src] = useState(() => accountCreateUrl(nick));
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const onAlreadyRef = useRef(onAlready);
-  onAlreadyRef.current = onAlready;
   const theme = useThemeStore((s) => s.theme);
   const sendTheme = useCallback(() => {
     frameRef.current?.contentWindow?.postMessage(
@@ -59,18 +38,11 @@ export function AccountCreateFrame({ nick, onAlready }: { nick: string; onAlread
     );
   }, []);
   useEffect(() => { sendTheme(); }, [theme, sendTheme]);
-  useLayoutEffect(() => {
+  useEffect(() => {
     function onMessage(ev: MessageEvent) {
       if (ev.origin !== SITE_ORIGIN) return;
-      const data = ev.data as { type?: string; status?: string; username?: string } | null;
-      if (!data) return;
-      if (data.type === 'entrenous-theme-request') {
-        sendTheme();
-        return;
-      }
-      if (data.type !== 'entrenous-register' || data.status !== 'already') return;
-      const name = rememberSiteAccount(typeof data.username === 'string' ? data.username : '');
-      if (name) onAlreadyRef.current?.(name);
+      const data = ev.data as { type?: string } | null;
+      if (data?.type === 'entrenous-theme-request') sendTheme();
     }
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
@@ -88,12 +60,11 @@ export function AccountCreateFrame({ nick, onAlready }: { nick: string; onAlread
 }
 
 export function AccountCreateOverlay({
-  nick, onClose, onCreated, onAlready,
+  nick, onClose, onCreated,
 }: {
   nick: string;
   onClose: () => void;
   onCreated?: (username: string) => void;
-  onAlready?: (username: string) => void;
 }) {
   const { t } = useTranslation();
   useEffect(() => {
@@ -122,7 +93,7 @@ export function AccountCreateOverlay({
           <h2>{t('connect.createButton')}</h2>
           <button type="button" className="account-create__close" onClick={onClose} aria-label={t('faq.close')}>✕</button>
         </div>
-        <AccountCreateFrame nick={nick} onAlready={onAlready} />
+        <AccountCreateFrame nick={nick} />
       </div>
     </div>
   );

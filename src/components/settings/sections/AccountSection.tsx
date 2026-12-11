@@ -7,7 +7,7 @@ import { Turnstile } from '@/components/Turnstile';
 import { useActiveChat, activeStore } from '@/core/networks';
 import { ChangeNickField } from '../ChangeNickField';
 import { Icon } from '@/components/Icon';
-import { AccountCreateFrame, isPlaceholderNick, readSiteAccount, rememberSiteAccount } from '@/components/AccountCreateFrame';
+import { AccountCreateFrame } from '@/components/AccountCreateFrame';
 import {
   fetchNickServHelp, fetchNickServList,
   nickServAjoinAdd, nickServAjoinDel, mergeAlistAndAjoin,
@@ -26,11 +26,7 @@ export function AccountSection() {
   const nick = useActiveChat((s) => s.nick);
   const status = useActiveChat((s) => s.status); // re-render once (re)registration acks the caps
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [siteNick, setSiteNick] = useState(readSiteAccount);
-  const [acct, setAcct] = useState(() => {
-    const site = readSiteAccount();
-    return site && isPlaceholderNick(nick) ? site : nick;
-  });
+  const [acct, setAcct] = useState(nick);
   const [pw, setPw] = useState('');
   const [phase, setPhase] = useState<'idle' | 'pending' | 'success' | 'error'>('idle');
   const wasAccount = useRef(account);
@@ -61,15 +57,6 @@ export function AccountSection() {
 
   // One step: IDENTIFY to the named account (works from ANY nick), then the
   // success handler above renames us to it.
-  function takeSiteAccount(name: string) {
-    const known = rememberSiteAccount(name);
-    if (!known) return;
-    setSiteNick(known);
-    setAcct((cur) => (isPlaceholderNick(cur) ? known : cur));
-    setMode('login');
-    setPhase((p) => (p === 'error' ? 'idle' : p));
-  }
-
   function login() {
     const a = acct.trim();
     const p = pw.trim();
@@ -118,21 +105,16 @@ export function AccountSection() {
       {canRegister && (
         <div className="login-switch">
           <button className={mode === 'login' ? 'is-on' : ''} onClick={() => setMode('login')}>{t('settings.account.signin')}</button>
-          <button className={mode === 'register' ? 'is-on' : ''} onClick={() => {
-            const known = readSiteAccount();
-            if (known) { takeSiteAccount(known); return; }
-            setMode('register');
-          }}>{t('settings.account.createTitle')}</button>
+          <button className={mode === 'register' ? 'is-on' : ''} onClick={() => setMode('register')}>{t('settings.account.createTitle')}</button>
         </div>
       )}
 
-      {(mode === 'login' || !canRegister || !!siteNick) ? (
-        <>
+      {(mode === 'login' || !canRegister) ? (
         <div className="scard">
           <div className="scard__h">🔑 {t('settings.account.signin')}</div>
           <div className="scard__body">
             <div className="sfield">
-              <div className="sfield__intro">{siteNick ? t('settings.account.siteKnown', { nick: siteNick }) : t('settings.account.loginIntro')}</div>
+              <div className="sfield__intro">{t('settings.account.loginIntro')}</div>
             </div>
             <div className="sfield">
               <label className="sfield__label">{t('settings.sections.account')}</label>
@@ -156,14 +138,8 @@ export function AccountSection() {
             </div>
           </div>
         </div>
-        {!siteNick && !!registerUrl && (
-          <div style={{ display: 'none' }} aria-hidden="true">
-            <AccountCreateFrame nick="" onAlready={takeSiteAccount} />
-          </div>
-        )}
-        </>
       ) : siteRegister ? (
-        <AccountCreateFrame nick={nick} onAlready={takeSiteAccount} />
+        <AccountCreateFrame nick={nick} />
       ) : (
         <RegisterForm />
       )}
