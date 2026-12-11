@@ -8,6 +8,7 @@ import { alistCanInvite, fetchNickServAlist, sendChanServInvite } from '@/core/s
 import { matchingVisualGames, usePluginRegistry } from '@/modules/registry';
 import { saveDirectReconnect, siteLoginHref, armLeaveWithoutPrompt } from '@/core/direct-reconnect';
 import { clearResume } from '@/core/resume';
+import { CONFIRM_EMAIL_KEY } from '@/lib/register-identify';
 
 /** Channels still open in this session, the active window first. */
 function openChannelNames(): string[] {
@@ -20,6 +21,36 @@ function openChannelNames(): string[] {
     names.unshift(s.buffers[active]?.name || active);
   }
   return names;
+}
+
+/** Après une inscription depuis le tchat : le lien e-mail confirme encore NickServ. */
+export function ConfirmEmailBanner() {
+  const { t } = useTranslation();
+  const [nick, setNick] = useState('');
+  useEffect(() => {
+    const read = () => {
+      try { setNick((sessionStorage.getItem(CONFIRM_EMAIL_KEY) || '').trim()); }
+      catch { setNick(''); }
+    };
+    read();
+    window.addEventListener('entrenous-confirm-email', read);
+    return () => window.removeEventListener('entrenous-confirm-email', read);
+  }, []);
+  if (!nick) return null;
+  const close = () => {
+    try { sessionStorage.removeItem(CONFIRM_EMAIL_KEY); } catch { /* navigation privée */ }
+    setNick('');
+  };
+  return (
+    <div className="guestprompt" role="dialog" aria-labelledby="confirm-email-title" aria-describedby="confirm-email-desc">
+      <button type="button" className="guestprompt__x" onClick={close} aria-label={t('modals.closeButton')}>✕</button>
+      <h2 id="confirm-email-title" className="guestprompt__title">{t('banners.confirmEmailTitle')}</h2>
+      <p id="confirm-email-desc" className="guestprompt__txt">{t('banners.confirmEmailBody', { nick })}</p>
+      <div className="guestprompt__actions">
+        <button type="button" className="guestprompt__primary" onClick={close}>{t('banners.confirmEmailClose')}</button>
+      </div>
+    </div>
+  );
 }
 
 /** SASL ok but nick held by a ghost — manual NickServ RECOVER (never auto). */

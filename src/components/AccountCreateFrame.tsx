@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useTranslation } from 'react-i18next';
 import { getConfig } from '@/core/config';
 import { useThemeStore } from '@/themes';
+import { identifyNewAccount, noteConfirmEmail, rememberRegisterPassword } from '@/lib/register-identify';
 
 const SITE_ORIGIN = 'https://ieg.entrenous.chat';
 const THEME_VARS = ['--bg', '--bg-soft', '--bg-soft-2', '--ink', '--muted', '--accent', '--accent-d', '--accent-soft', '--border', '--border-2'];
@@ -49,14 +50,17 @@ export function accountCreateUrl(nick: string): string {
   return url.toString();
 }
 
-/** Le formulaire Django, tel quel. Le mot de passe ne sort pas de l'iframe. */
+type RegisterMessage = { type?: string; status?: string; username?: string; password?: string; identify?: boolean };
+
+/** Le formulaire Django. Le mot de passe ne sert qu'à l'IDENTIFY NickServ, puis il est oublié. */
 export function AccountCreateFrame({
-  nick, onAlready, onForm, visible = true,
+  nick, onAlready, onForm, onEmail, visible = true,
 }: {
   nick: string;
   onAlready?: (username: string) => void;
   onForm?: () => void;
-  /** Masqué tant que le site n'a pas répondu, pour ne pas montrer « tu as déjà un compte » à la place du texte du tchat. */
+  /** Compte Django + Anope créés. Le second argument est le mot de passe s'il faut ouvrir la session IRC. */
+  onEmail?: (username: string, password: string) => void;
   visible?: boolean;
 }) {
   const { t } = useTranslation();
@@ -66,8 +70,10 @@ export function AccountCreateFrame({
   const sawAlready = useRef(false);
   const onAlreadyRef = useRef(onAlready);
   const onFormRef = useRef(onForm);
+  const onEmailRef = useRef(onEmail);
   onAlreadyRef.current = onAlready;
   onFormRef.current = onForm;
+  onEmailRef.current = onEmail;
   const theme = useThemeStore((s) => s.theme);
   const sendTheme = useCallback(() => {
     frameRef.current?.contentWindow?.postMessage(
@@ -81,17 +87,34 @@ export function AccountCreateFrame({
     setReady(false);
     function onMessage(ev: MessageEvent) {
       if (ev.origin !== SITE_ORIGIN) return;
-      const data = ev.data as { type?: string; status?: string; username?: string } | null;
+      const data = ev.data as RegisterMessage | null;
       if (!data) return;
       if (data.type === 'entrenous-theme-request') {
         sendTheme();
         return;
       }
-      if (data.type !== 'entrenous-register' || data.status !== 'already') return;
-      const name = rememberSiteAccount(typeof data.username === 'string' ? data.username : '');
-      if (!name) return;
+      if (data.type === 'entrenous-register-cred') {
+        if (typeof data.username === 'string' && typeof data.password === 'string') {
+          rememberRegisterPassword(data.username, data.password);
+        }
+        return;
+      }
+      if (data.type !== 'entrenous-register') return;
+      const name = typeof data.username === 'string' ? data.username : '';
+      if (data.status === 'email' || data.status === 'created') {
+        const shown = rememberSiteAccount(name);
+        if (!shown || data.identify === false) return;
+        const password = identifyNewAccount(shown);
+        if (password === null) return;
+        noteConfirmEmail(shown);
+        onEmailRef.current?.(shown, password);
+        return;
+      }
+      if (data.status !== 'already') return;
+      const known = rememberSiteAccount(name);
+      if (!known) return;
       sawAlready.current = true;
-      onAlreadyRef.current?.(name);
+      onAlreadyRef.current?.(known);
     }
     window.addEventListener('message', onMessage);
     setSrc(accountCreateUrl(nick));
@@ -121,27 +144,16 @@ export function AccountCreateOverlay({
 }: {
   nick: string;
   onClose: () => void;
-  onCreated?: (username: string) => void;
+  onCreated?: (username: string, password?: string) => void;
 }) {
   const { t } = useTranslation();
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') onClose();
     }
-    function onMessage(ev: MessageEvent) {
-      if (ev.origin !== SITE_ORIGIN) return;
-      const data = ev.data as { type?: string; status?: string; username?: string } | null;
-      if (!data || data.type !== 'entrenous-register') return;
-      const username = typeof data.username === 'string' ? data.username.trim() : '';
-      if (username && (data.status === 'created' || data.status === 'parent')) onCreated?.(username);
-    }
     window.addEventListener('keydown', onKey);
-    window.addEventListener('message', onMessage);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('message', onMessage);
-    };
-  }, [onClose, onCreated]);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   return (
     <div className="account-create" onClick={onClose}>
@@ -150,7 +162,7 @@ export function AccountCreateOverlay({
           <h2>{t('connect.createButton')}</h2>
           <button type="button" className="account-create__close" onClick={onClose} aria-label={t('faq.close')}>✕</button>
         </div>
-        <AccountCreateFrame nick={nick} />
+        <AccountCreateFrame nick={nick} onEmail={(name, password) => onCreated?.(name, password)} />
       </div>
     </div>
   );
