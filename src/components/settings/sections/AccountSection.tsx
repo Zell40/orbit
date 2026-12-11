@@ -7,7 +7,7 @@ import { Turnstile } from '@/components/Turnstile';
 import { useActiveChat, activeStore } from '@/core/networks';
 import { ChangeNickField } from '../ChangeNickField';
 import { Icon } from '@/components/Icon';
-import { AccountCreateFrame } from '@/components/AccountCreateFrame';
+import { AccountCreateFrame, ACCOUNT_TAB_KEY, forgetSiteAccount, isPlaceholderNick, readSiteAccount, rememberSiteAccount } from '@/components/AccountCreateFrame';
 import {
   fetchNickServHelp, fetchNickServList,
   nickServAjoinAdd, nickServAjoinDel, mergeAlistAndAjoin,
@@ -25,8 +25,20 @@ export function AccountSection() {
   const account = useActiveChat((s) => s.account);
   const nick = useActiveChat((s) => s.nick);
   const status = useActiveChat((s) => s.status); // re-render once (re)registration acks the caps
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [acct, setAcct] = useState(nick);
+  const [mode, setMode] = useState<'login' | 'register'>(() => {
+    try {
+      if (sessionStorage.getItem(ACCOUNT_TAB_KEY) === 'register') {
+        sessionStorage.removeItem(ACCOUNT_TAB_KEY);
+        return 'register';
+      }
+    } catch { /* navigation privée */ }
+    return 'login';
+  });
+  const [siteNick, setSiteNick] = useState(readSiteAccount);
+  const [acct, setAcct] = useState(() => {
+    const site = readSiteAccount();
+    return site && isPlaceholderNick(nick) ? site : nick;
+  });
   const [pw, setPw] = useState('');
   const [phase, setPhase] = useState<'idle' | 'pending' | 'success' | 'error'>('idle');
   const wasAccount = useRef(account);
@@ -54,6 +66,39 @@ export function AccountSection() {
     const t = setTimeout(() => setPhase((p) => (p === 'pending' ? 'error' : p)), 5000);
     return () => clearTimeout(t);
   }, [phase]);
+
+  useEffect(() => {
+    function onTab() {
+      try {
+        if (sessionStorage.getItem(ACCOUNT_TAB_KEY) !== 'register') return;
+        sessionStorage.removeItem(ACCOUNT_TAB_KEY);
+      } catch { return; }
+      setMode('register');
+    }
+    function onSite() {
+      const known = readSiteAccount();
+      if (!known) return;
+      setSiteNick(known);
+      setAcct((cur) => (isPlaceholderNick(cur) ? known : cur));
+    }
+    window.addEventListener('entrenous-account-tab', onTab);
+    window.addEventListener('entrenous-site-account', onSite);
+    return () => {
+      window.removeEventListener('entrenous-account-tab', onTab);
+      window.removeEventListener('entrenous-site-account', onSite);
+    };
+  }, []);
+
+  function noteSiteAccount(name: string) {
+    const known = rememberSiteAccount(name);
+    if (!known) return;
+    setSiteNick(known);
+    setAcct((cur) => (isPlaceholderNick(cur) ? known : cur));
+  }
+  function noteSiteGuest() {
+    forgetSiteAccount();
+    setSiteNick('');
+  }
 
   // One step: IDENTIFY to the named account (works from ANY nick), then the
   // success handler above renames us to it.
@@ -138,10 +183,31 @@ export function AccountSection() {
             </div>
           </div>
         </div>
-      ) : siteRegister ? (
-        <AccountCreateFrame nick={nick} />
-      ) : (
+      ) : siteRegister && siteNick ? (
+        <div className="scard site-already">
+          <h2>{t('settings.account.siteAlreadyTitle')}</h2>
+          <p>{t('settings.account.siteAlreadyNick', { nick: siteNick })}</p>
+          <p>
+            {t('settings.account.siteAlreadyLoginBefore')}{' '}
+            <button type="button" className="site-already__go" onClick={() => setMode('login')}>{t('settings.account.signin')}</button>{' '}
+            {t('settings.account.siteAlreadyLoginAfter')}
+          </p>
+          <p>
+            {t('settings.account.siteAlreadyClose')}{' '}
+            <a href="https://ieg.entrenous.chat/espace/tchat/" target="_blank" rel="noopener noreferrer">{t('settings.account.siteAlreadyLink')}</a>{' '}
+            {t('settings.account.siteAlreadyTail')}
+          </p>
+        </div>
+      ) : siteRegister ? null : (
         <RegisterForm />
+      )}
+      {siteRegister && (
+        <AccountCreateFrame
+          nick={nick}
+          visible={mode === 'register' && !siteNick}
+          onAlready={noteSiteAccount}
+          onForm={noteSiteGuest}
+        />
       )}
     </>
   );
