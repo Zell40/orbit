@@ -1065,7 +1065,7 @@
     "bouncerGameReconnect": "Reconnect without bouncer",
     "bouncerGameLater": "Stay here",
     "confirmEmailTitle": "Check your email",
-    "confirmEmailBody": "You are identified as {{nick}}. Open the message you received to confirm this nick with NickServ.",
+    "confirmEmailBody": "Open the message sent for {{nick}}. The chat will identify you once this nick is confirmed.",
     "confirmEmailClose": "Got it",
     "nickRecoverTitle": "Nickname already in use",
     "nickRecoverBody": "You are identified as {{account}}, but your nickname “{{nick}}” is still taken (ghost session). You are currently connected as “{{current}}”. The “Recover my nickname” button will disconnect the ghost.",

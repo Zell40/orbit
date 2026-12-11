@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useTranslation } from 'react-i18next';
 import { getConfig } from '@/core/config';
 import { useThemeStore } from '@/themes';
-import { identifyNewAccount, noteConfirmEmail, rememberRegisterPassword } from '@/lib/register-identify';
+import { noteConfirmEmail } from '@/lib/register-identify';
 
 const SITE_ORIGIN = 'https://ieg.entrenous.chat';
 const THEME_VARS = ['--bg', '--bg-soft', '--bg-soft-2', '--ink', '--muted', '--accent', '--accent-d', '--accent-soft', '--border', '--border-2'];
@@ -46,21 +46,22 @@ export function accountCreateUrl(nick: string): string {
   const url = new URL(base, window.location.href);
   url.searchParams.set('embed', '1');
   const name = nick.trim();
+  if (name) url.searchParams.set('irc', name.slice(0, 30));
   if (name && !isPlaceholderNick(name)) url.searchParams.set('username', name.slice(0, 150));
   return url.toString();
 }
 
-type RegisterMessage = { type?: string; status?: string; username?: string; password?: string; identify?: boolean };
+type RegisterMessage = { type?: string; status?: string; username?: string };
 
-/** Le formulaire Django. Le mot de passe ne sert qu'à l'IDENTIFY NickServ, puis il est oublié. */
+/** Le formulaire Django. L'identification NickServ se fait par RPC, pas depuis le tchat. */
 export function AccountCreateFrame({
   nick, onAlready, onForm, onEmail, visible = true,
 }: {
   nick: string;
   onAlready?: (username: string) => void;
   onForm?: () => void;
-  /** Compte Django + Anope créés. Le second argument est le mot de passe s'il faut ouvrir la session IRC. */
-  onEmail?: (username: string, password: string) => void;
+  /** Compte Django + Anope créés. Le tchat demande de confirmer l'e-mail. */
+  onEmail?: (username: string) => void;
   visible?: boolean;
 }) {
   const { t } = useTranslation();
@@ -93,21 +94,13 @@ export function AccountCreateFrame({
         sendTheme();
         return;
       }
-      if (data.type === 'entrenous-register-cred') {
-        if (typeof data.username === 'string' && typeof data.password === 'string') {
-          rememberRegisterPassword(data.username, data.password);
-        }
-        return;
-      }
       if (data.type !== 'entrenous-register') return;
       const name = typeof data.username === 'string' ? data.username : '';
       if (data.status === 'email' || data.status === 'created') {
         const shown = rememberSiteAccount(name);
-        if (!shown || data.identify === false) return;
-        const password = identifyNewAccount(shown);
-        if (password === null) return;
+        if (!shown) return;
         noteConfirmEmail(shown);
-        onEmailRef.current?.(shown, password);
+        onEmailRef.current?.(shown);
         return;
       }
       if (data.status !== 'already') return;
@@ -144,7 +137,7 @@ export function AccountCreateOverlay({
 }: {
   nick: string;
   onClose: () => void;
-  onCreated?: (username: string, password?: string) => void;
+  onCreated?: (username: string) => void;
 }) {
   const { t } = useTranslation();
   useEffect(() => {
@@ -162,7 +155,7 @@ export function AccountCreateOverlay({
           <h2>{t('connect.createButton')}</h2>
           <button type="button" className="account-create__close" onClick={onClose} aria-label={t('faq.close')}>✕</button>
         </div>
-        <AccountCreateFrame nick={nick} onEmail={(name, password) => onCreated?.(name, password)} />
+        <AccountCreateFrame nick={nick} onEmail={(name) => onCreated?.(name)} />
       </div>
     </div>
   );

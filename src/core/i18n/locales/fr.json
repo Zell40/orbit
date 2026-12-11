@@ -1066,7 +1066,7 @@
     "bouncerGameReconnect": "Se reconnecter sans bouncer",
     "bouncerGameLater": "Rester ici",
     "confirmEmailTitle": "Vérifie ton e-mail",
-    "confirmEmailBody": "Tu es identifié avec {{nick}}. Ouvre le message reçu pour confirmer ce pseudo auprès de NickServ.",
+    "confirmEmailBody": "Ouvre le message reçu pour {{nick}}. Le tchat t'identifiera quand ce pseudo sera confirmé.",
     "confirmEmailClose": "Compris",
     "nickRecoverTitle": "Pseudo déjà utilisé",
     "nickRecoverBody": "Tu es identifié(e) en tant que {{account}}, mais ton pseudo « {{nick}} » est encore pris (session fantôme). Tu es actuellement connecté(e) avec le pseudo « {{current}} ». Le bouton « Récupérer mon pseudo » déconnectera le fantôme.",

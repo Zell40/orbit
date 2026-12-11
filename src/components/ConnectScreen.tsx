@@ -776,15 +776,7 @@ export function ConnectScreen() {
         <AccountCreateOverlay
           nick={nick}
           onClose={() => setCreate(false)}
-          onCreated={(name, password) => {
-            setNick(name);
-            if (!password) return;
-            const channels = parseChannels(chanField);
-            if (!channels.length) channels.push(...cfg.startup.channels);
-            void fetchProfileGecos(name).then((rn) => {
-              connect({ url: cfg.server.url, nick: name, password, saslAuthzid: name, realname: rn, channels });
-            });
-          }}
+          onCreated={(name) => setNick(name)}
         />
       )}
       {recover && (
