@@ -21,6 +21,8 @@ initViewport()
 // register an empty one — enables the native press effect across all tappables.
 document.addEventListener('touchstart', () => {}, { passive: true })
 
+void import('./lib/register-identify').then((m) => m.installIdentifiedAccountListener())
+
 // Coordinated sign-out. Logging out on the parent website (any same-origin tab)
 // writes an `orbit-logout` beacon to localStorage; if this tab holds an IDENTIFIED
 // primary session, drop it too — so signing out means signed out everywhere in

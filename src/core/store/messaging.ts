@@ -25,6 +25,8 @@ import { rememberQueryAccount } from './helpers';
 import { announcePmOnline } from './pm-presence';
 import { shouldHideGardianStatsNotice } from './gardian-stats';
 import { stripFormatting } from './text';
+import { servicesLoginFromNotice } from '@/lib/register-identify';
+import { setActiveOwner } from '@/lib/identity-storage';
 import type { ChatMessage, IrcMessage, MessageKind } from '../irc/types';
 import type { StoreApi } from 'zustand';
 import type { ChatState } from '../store';
@@ -137,6 +139,14 @@ export function makeMessaging({ get, set, knownServices, filehost, helpers, mloc
     const target = msg.params[0];
     let text = msg.params[1] ?? '';
     const self = msg.nick === me;
+    if (msg.command === 'NOTICE') {
+      const loggedIn = servicesLoginFromNotice(text, me);
+      if (loggedIn && (get().account || '').toLowerCase() !== loggedIn.toLowerCase()) {
+        set({ account: loggedIn });
+        setActiveOwner(loggedIn, me);
+        get().refreshNickRecoverOffer?.();
+      }
+    }
 
     // FILEHOST token / help — may arrive as a bare server NOTICE *or* from a
     // services-looking nick!user@host. Always intercept before normal routing so

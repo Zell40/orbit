@@ -224,6 +224,19 @@ describe('messaging (PRIVMSG/NOTICE)', () => {
     expect(serverLines).toContain('the MOTD');
   });
 
+  it('marks us identified when InfoReseau relays an Anope login', () => {
+    const { on, state, added } = setup({ nick: 'Boub723', account: '' });
+    on(':InfoReseau!s@services NOTICE $* :USERS: Boub723!Boub723@host is now identified as Boub723', 'Boub723');
+    expect(state.account).toBe('Boub723');
+    expect(added.length).toBeGreaterThan(0);
+  });
+
+  it('ignores an Anope login notice for someone else', () => {
+    const { on, state } = setup({ nick: 'Boub723', account: '' });
+    on(':InfoReseau!s@services NOTICE $* :USERS: Alice!a@h is now identified as Alice', 'Boub723');
+    expect(state.account).toBe('');
+  });
+
   it('routes $*/$$host broadcasts to the active buffer', () => {
     const { on, added, announceLines, serverLines } = setup({ active: '#accueil' });
     on(':InfoReseau!s@services NOTICE $* :Mise a jour imminente');
