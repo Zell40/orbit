@@ -3272,6 +3272,7 @@ html[data-density="compact"] .sysline { padding-top: .06rem; padding-bottom: .06
 }
 .guestprompt__x:hover { color: var(--ink); background: var(--bg-soft); }
 .guestprompt__ic { font-size: 1.75rem; line-height: 1; margin-bottom: .45rem; }
+.guestprompt__mail { width: 76px; height: 76px; margin: .7rem 0 .15rem; }
 .guestprompt__title {
   margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; color: var(--ink);
 }

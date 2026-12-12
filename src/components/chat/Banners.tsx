@@ -45,7 +45,12 @@ export function ConfirmEmailBanner() {
     <div className="guestprompt" role="dialog" aria-labelledby="confirm-email-title" aria-describedby="confirm-email-desc">
       <button type="button" className="guestprompt__x" onClick={close} aria-label={t('modals.closeButton')}>✕</button>
       <h2 id="confirm-email-title" className="guestprompt__title">{t('banners.confirmEmailTitle')}</h2>
-      <p id="confirm-email-desc" className="guestprompt__txt">{t('banners.confirmEmailBody', { nick })}</p>
+      <svg className="guestprompt__mail" viewBox="0 0 72 72" aria-hidden="true">
+        <rect x="8" y="16" width="56" height="40" rx="8" fill="var(--accent-soft, #e8f0ff)" stroke="var(--accent)" strokeWidth="2.5" />
+        <path d="M10 20 L36 40 L62 20" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" />
+      </svg>
+      <p id="confirm-email-desc" className="guestprompt__txt">{t('banners.confirmEmailBody')}</p>
+      <p className="guestprompt__txt">{t('banners.confirmEmailThanks')}</p>
       <div className="guestprompt__actions">
         <button type="button" className="guestprompt__primary" onClick={close}>{t('banners.confirmEmailClose')}</button>
       </div>
