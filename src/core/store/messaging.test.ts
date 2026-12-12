@@ -21,6 +21,7 @@ function setup(over: Partial<Record<string, unknown>> = {}, mlockAsked?: Map<str
     reg: { busy: false, challengeUrl: '' }, notifyLevel: {} as Record<string, string>,
     highlightWords: [] as string[], prefs: { sound: false }, pmContext: {} as Record<string, string>,
     nickServAlert: null as { from: string; text: string; ts: number } | null,
+    account: '' as string,
     buffers: {} as Record<string, { isChannel: boolean; joined: boolean; members: Record<string, { nick: string }>; messages?: Array<{ kind: string; from: string; text: string; ts: number }> }>,
     order: [] as string[],
     ...over,
