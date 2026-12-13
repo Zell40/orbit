@@ -821,6 +821,8 @@
     "reputationLow": "Recent",
     "reputationBad": "Poor",
     "info": "Info",
+    "friends": "Friends",
+    "joined": "Joined",
     "statStatus": "Status",
     "statCommon": "Common channels",
     "statSecure": "Secure",

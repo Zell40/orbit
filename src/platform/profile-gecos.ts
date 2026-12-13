@@ -15,6 +15,9 @@ export type WpProfile = {
   gender?: string;
   city?: string;
   avatar?: string;
+  cover?: string;
+  about?: string;
+  friends?: number;
   profileUrl?: string;
   registered?: string;
 };
@@ -57,6 +60,7 @@ function parseWpProfile(j: unknown): WpProfile | undefined {
     : (typeof o.account === 'string' && o.account.trim() ? o.account.trim() : '');
   const displayName = typeof o.display_name === 'string' ? o.display_name.trim() : '';
   let gender = flattenSexe(o.sexe ?? o.gender);
+  if (!gender) gender = flattenSexe(o.gender_label);
   let city = flattenCity(o.ville ?? o.city);
   let age = o.age == null || o.age === '' ? '' : String(o.age).trim();
   if (typeof o.realname === 'string' && o.realname.trim()) {
@@ -68,9 +72,14 @@ function parseWpProfile(j: unknown): WpProfile | undefined {
     }
   }
   const avatar = httpUrl(o.avatar);
+  const cover = httpUrl(o.cover);
+  const about = typeof o.about === 'string' ? o.about.trim() : '';
+  const friends = typeof o.friends === 'number' && Number.isFinite(o.friends)
+    ? Math.max(0, Math.floor(o.friends))
+    : undefined;
   const profileUrl = httpUrl(o.profile_url);
   const registered = typeof o.registered === 'string' ? o.registered.trim() : '';
-  const exists = o.exists === true || !!(displayName || login || age || gender || city || avatar);
+  const exists = o.exists === true || !!(displayName || login || age || gender || city || avatar || cover || about || friends != null);
   if (!exists) return { exists: false };
   return {
     exists: true,
@@ -80,6 +89,9 @@ function parseWpProfile(j: unknown): WpProfile | undefined {
     ...(gender ? { gender } : {}),
     ...(city ? { city } : {}),
     ...(avatar ? { avatar } : {}),
+    ...(cover ? { cover } : {}),
+    ...(about ? { about } : {}),
+    ...(friends != null ? { friends } : {}),
     ...(profileUrl ? { profileUrl } : {}),
     ...(registered ? { registered } : {}),
   };

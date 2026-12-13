@@ -8,15 +8,47 @@ import { usePluginRegistry } from '@/modules/registry';
 import { PluginBoundary } from '../PluginBoundary';
 import { useActiveChat } from '@/core/networks';
 import { findWhoisKey } from '@/core/store/helpers';
-import { GENDER_COLOR, parseProfileGecos } from '@/lib/profile-gecos';
+import { GENDER_COLOR, genderFromLabel, parseProfileGecos, type ProfileGecos } from '@/lib/profile-gecos';
+import { fetchWpProfile, type WpProfile } from '@/platform/profile-gecos';
 import { connectingPlace, isProfileInfoLine, localCountryName, parseWhoisChannels, profileAccountFromLine, profileUrl, reputationTier } from '@/lib/whois-card';
 
 // Which info rows take the full width — keyed by stable id (not the translated label).
 const PM_WIDE_KEYS = new Set(['identifier', 'server', 'channels', 'certfp', 'info', 'country', 'umodes', 'bio', 'url']);
 
+function siteAsl(wp: WpProfile | undefined): ProfileGecos | null {
+  if (!wp?.exists) return null;
+  const age = wp.age?.trim() || '';
+  const city = wp.city?.trim() || '';
+  const raw = wp.gender?.trim() || '';
+  if (!age && !city && !raw) return null;
+  const gender = raw ? genderFromLabel(raw) : 'u';
+  const genderLabel = !raw ? undefined
+    : gender === 'm' ? 'Homme'
+    : gender === 'f' ? 'Femme'
+    : gender === 'x' ? 'Autre'
+    : raw;
+  return {
+    gender,
+    ...(age ? { age } : {}),
+    ...(city ? { city } : {}),
+    ...(genderLabel ? { genderLabel } : {}),
+  };
+}
+
+function joinedLabel(raw: string, locale: string): string {
+  const d = new Date(raw.length <= 10 ? `${raw}T12:00:00` : raw);
+  if (Number.isNaN(d.getTime())) return raw;
+  return d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function coverImage(url: string | undefined): string | undefined {
+  if (!url || /["'()\\\s]/.test(url)) return undefined;
+  return url;
+}
+
 /* Wide horizontal profile card — pops over a blurred "nebula" of the app */
 export function ProfileModal() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const nick = useActiveChat((s) => s.profileUser);
   const info = useActiveChat((s) => {
     const n = s.profileUser;
@@ -48,6 +80,20 @@ export function ProfileModal() {
   const myUmodes = useActiveChat((s) => s.umodes);
   const userActions = usePluginRegistry((s) => s.userActions);
   const [spinning, setSpinning] = useState(false);
+  const [site, setSite] = useState<WpProfile | undefined>();
+  const linkedAccount = (info?.account
+    || (info?.special ?? []).map(profileAccountFromLine).find(Boolean)
+    || '').trim();
+
+  useEffect(() => {
+    setSite(undefined);
+    if (!linkedAccount) return;
+    let cancel = false;
+    void fetchWpProfile(linkedAccount).then((p) => {
+      if (!cancel) setSite(p && p.exists ? p : undefined);
+    });
+    return () => { cancel = true; };
+  }, [linkedAccount]);
 
   const doRefresh = () => {
     setSpinning(true);
@@ -75,6 +121,9 @@ export function ProfileModal() {
   // [icon, stable key id, value] — the label is translated from the key at render.
   const rows: Array<[string, string, ReactNode]> = [];
   const profileEarly = parseProfileGecos(info?.realname || targetMember?.realname);
+  const siteProfile = siteAsl(site);
+  if (typeof site?.friends === 'number') rows.push(['👥', 'friends', String(site.friends)]);
+  if (site?.registered) rows.push(['📅', 'joined', joinedLabel(site.registered, i18n.language)]);
   // Structured age/sexe/ville is shown under the nick; keep raw GECOS only when it
   // doesn't match the EntreNous "40 - Homme - Paris" shape.
   if (info?.realname && !profileEarly) rows.push(['📝', 'realname', info.realname]);
@@ -162,8 +211,10 @@ export function ProfileModal() {
   const statusText = info?.offline ? t('whois.offline') : info?.away ? t('whois.away') : t('whois.online');
   const statusKey = !info?.offline && !info?.away ? 'on' : 'away';
   const chCount = info?.channels?.trim() ? info.channels.trim().split(/\s+/).length : null;
-  const profile = profileEarly;
-  const genderColor = profile ? GENDER_COLOR[profile.gender] : undefined;
+  const profile = profileEarly || siteProfile;
+  const genderColor = profile?.genderLabel ? GENDER_COLOR[profile.gender] : undefined;
+  const banner = coverImage(site?.cover);
+  const photo = site?.avatar || info?.meta?.avatar;
 
   return (
     <div className="pm-backdrop" onClick={close}>
@@ -189,15 +240,17 @@ export function ProfileModal() {
           </>
         ) : (
           <>
-        <div className="pm-cover" style={genderColor ? { background: `linear-gradient(135deg, color-mix(in srgb, ${genderColor} 55%, transparent), transparent 70%)` } : undefined}>
+        <div className={`pm-cover${banner ? ' pm-cover--photo' : ''}`} style={banner
+          ? { backgroundImage: `url("${banner}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
+          : (genderColor ? { background: `linear-gradient(135deg, color-mix(in srgb, ${genderColor} 55%, transparent), transparent 70%)` } : undefined)}>
           <span className="pm-cover__glow" />
         </div>
         <div className="pm-hero">
         <div className="pm-avwrap">
           <span className="pm-avring" style={genderColor ? { boxShadow: `0 0 0 3px ${genderColor}` } : undefined} />
-          <Avatar nick={nick} size={92} account={info?.account} url={info?.meta?.avatar} ring={genderColor} bot={isBot} />
+          <Avatar nick={nick} size={92} account={info?.account} url={photo} ring={genderColor} bot={isBot} />
           <span className={`pm-presence pm-presence--${statusKey}`} />
-          {profile && <span className="pm-gender"><GenderBadge gender={profile.gender} size="md" /></span>}
+          {profile?.genderLabel && <span className="pm-gender"><GenderBadge gender={profile.gender} size="md" /></span>}
         </div>
         <div className="pm-id">
           <div className="pm-name" style={info?.oper ? { color: IRCOP_COLOR } : genderColor ? { color: genderColor } : undefined}>
@@ -205,13 +258,14 @@ export function ProfileModal() {
             {info?.account && <span className="pm-check" title={t('whois.registeredTitle', { account: info.account })}>✓</span>}
           </div>
           <div className="pm-handle">{info?.loading && !info?.user ? t('whois.loading') : (info?.account ? `@${info.account}` : t('whois.visitor'))}</div>
-          {profile && (
+          {profile && (profile.age || profile.genderLabel || profile.city) && (
             <div className="pm-profile-gecos">
               {profile.age && <span>{profile.age} ans</span>}
               {profile.genderLabel && <span>{profile.genderLabel}</span>}
               {profile.city && <span>{profile.city}</span>}
             </div>
           )}
+          {site?.about && <p className="pm-quote">{site.about}</p>}
         </div>
         </div>
 

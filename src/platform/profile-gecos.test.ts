@@ -89,6 +89,35 @@ describe('fetchProfileGecos', () => {
     await expect(fetchAvatar('Zell')).resolves.toBe('https://cdn.example/zell-new.jpg');
   });
 
+  it('reads the site banner, citation and friend count', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (String(url).includes('compte/profil.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            exists: true,
+            login: 'Jessie',
+            cover: 'https://cdn.example/jessie-banner.jpg',
+            about: 'Une citation.',
+            friends: 12,
+            gender_label: 'Non indiqué',
+            registered: '2014-06-02',
+          }),
+        };
+      }
+      return { ok: false, json: async () => ({}) };
+    }));
+    await expect(fetchWpProfile('JessieBanner')).resolves.toEqual({
+      exists: true,
+      login: 'Jessie',
+      cover: 'https://cdn.example/jessie-banner.jpg',
+      about: 'Une citation.',
+      friends: 12,
+      gender: 'Non indiqué',
+      registered: '2014-06-02',
+    });
+  });
+
   it('fills ASL from the same-origin proxy realname', async () => {
     const fetch = vi.fn(async (url: string) => {
       if (String(url).includes('compte/profil.json')) throw new Error('cors');
