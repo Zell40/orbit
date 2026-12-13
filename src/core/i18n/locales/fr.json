@@ -63,8 +63,10 @@
     "deafPriv": "Bloquer les messages privés (+D)",
     "deafPrivShort": "Bloquer les MP",
     "deafChanTip": "Tu es sourd aux salons (+d) : tu n’y reçois plus les messages. Clique pour réentendre.",
-    "deafPrivTip": "Messages privés bloqués (+D). Clique pour les accepter à nouveau.",
-    "deafPrivEnableTip": "Accepter les messages privés. Clique pour les bloquer (+D)."
+    "deafPrivTip": "Autoriser les messages privés",
+    "deafPrivEnableTip": "Bloquer les messages privés",
+    "deafPrivAllow": "Autoriser les messages privés",
+    "deafPrivBlock": "Bloquer les messages privés"
   },
   "connect": {
     "onlineBadge": "{{n}} personnes en ligne",

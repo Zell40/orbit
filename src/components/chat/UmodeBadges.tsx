@@ -48,7 +48,7 @@ export function UmodeBadges() {
     client?.setUserModes(change);
   }
 
-  const tip = privDeaf ? t('topbar.deafPrivTip') : t('topbar.deafPrivEnableTip');
+  const tip = privDeaf ? t('topbar.deafPrivAllow') : t('topbar.deafPrivBlock');
 
   return (
     <span className="topbar__umodes">
@@ -60,11 +60,11 @@ export function UmodeBadges() {
           type="button"
           className={`topbar__search topbar__privdeaf topbar__hide-mobile${privDeaf ? ' is-on' : ''}`}
           title={tip}
-          aria-label={t('topbar.deafPriv')}
+          aria-label={tip}
           aria-pressed={privDeaf}
           onClick={() => toggleOwnMode(privDeaf ? '-D' : '+D')}
         >
-          <Icon name="deafPriv" size={19} />
+          <Icon name={privDeaf ? 'deafPrivOn' : 'deafPriv'} size={19} />
         </button>
       )}
     </span>

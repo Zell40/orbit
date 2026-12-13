@@ -62,11 +62,10 @@ export function TopbarMore({ bname, isChannel, isNotices, amOp, showManage, show
               className={`nmenu__item${privDeaf ? ' is-on' : ''}`}
               role="menuitemcheckbox"
               aria-checked={privDeaf}
-              title={privDeaf ? t('topbar.deafPrivTip') : t('topbar.deafPrivEnableTip')}
               onClick={() => run(() => client?.setUserModes(privDeaf ? '-D' : '+D'))}
             >
-              <span className="nmenu__ic" aria-hidden><Icon name="deafPriv" size={18} /></span>
-              <span className="nmenu__txt"><b>{t('topbar.deafPrivShort')}</b></span>
+              <span className="nmenu__ic" aria-hidden><Icon name={privDeaf ? 'deafPrivOn' : 'deafPriv'} size={18} /></span>
+              <span className="nmenu__txt"><b>{privDeaf ? t('topbar.deafPrivAllow') : t('topbar.deafPrivBlock')}</b></span>
               {privDeaf ? <span className="nmenu__check" aria-hidden>✓</span> : null}
             </button>
           )}

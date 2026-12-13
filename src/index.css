@@ -946,6 +946,7 @@ html[data-bubbles="on"] .main:has(.main__room-bg[data-rg-pic]) .group .line {
   border-radius: 999px; background: var(--bg-soft); color: var(--muted); font-size: .85rem; font-weight: 700; transition: background .14s, color .14s;
 }
 .topbar__pill:hover { background: var(--online-soft); color: var(--online-d); border-color: rgba(31,209,137,.35); }
+@media (min-width: 881px) { .topbar__pill { display: none; } }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--online); }
 
 
@@ -2027,6 +2028,16 @@ html[data-actions="off"] .msg-actions { display: none; }
   display: flex; align-items: center; justify-content: space-between; gap: .5rem;
   padding: 1.15rem 1.2rem .55rem; font-size: .74rem; font-weight: 800;
   letter-spacing: .04em; text-transform: uppercase; color: var(--faint);
+}
+.members__count-pill { display: none; }
+@media (min-width: 881px) {
+  .members__count-label { display: none; }
+  .members__count-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+    min-width: 3.4rem; padding: .4rem .8rem; border: 1px solid var(--border);
+    border-radius: 999px; background: var(--bg-soft); color: var(--muted);
+    font-size: .85rem; font-weight: 700; letter-spacing: 0; text-transform: none;
+  }
 }
 .members__aslbtn {
   flex: none; width: 2rem; height: 2rem; border-radius: 9px;
@@ -3968,7 +3979,7 @@ html[data-density="compact"] .sysline { padding-top: .06rem; padding-bottom: .06
   .topbar__title { font-size: .86rem; display: flex; flex-wrap: nowrap; align-items: baseline; gap: .35rem; overflow: hidden; text-overflow: unset; white-space: nowrap; }
   .topbar__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto; }
   .topbar__pill { cursor: pointer; min-width: 0; padding: .38rem .6rem; }
-  .topbar .topbar__hide-mobile { display: none; }   /* search / manage / leave / +D / plugins → ⋮ */
+  .topbar .topbar__hide-mobile, .topbar .topbar__clock { display: none; }   /* search / manage / leave / clock / +D / plugins → ⋮ */
   .topbar .topbar__more { display: inline-flex; }
   .nmenu__item--static { cursor: default; pointer-events: none; opacity: .92; }
   .nmenu__modes { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 700; letter-spacing: 0; }

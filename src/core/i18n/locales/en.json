@@ -63,8 +63,10 @@
     "deafPriv": "Block private messages (+D)",
     "deafPrivShort": "Block PMs",
     "deafChanTip": "You are deaf to channels (+d): you won’t see channel messages. Click to hear them again.",
-    "deafPrivTip": "Private messages blocked (+D). Click to accept them again.",
-    "deafPrivEnableTip": "Accepting private messages. Click to block them (+D)."
+    "deafPrivTip": "Allow private messages",
+    "deafPrivEnableTip": "Block private messages",
+    "deafPrivAllow": "Allow private messages",
+    "deafPrivBlock": "Block private messages"
   },
   "connect": {
     "onlineBadge": "{{n}} people online",

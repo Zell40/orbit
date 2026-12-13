@@ -17,7 +17,7 @@ import { useAvatarUrl } from '@/platform/avatars';
 
 /** Preferred order for left-cluster topbar plugins (invite). */
 const TOPBAR_LEAD = ['invite'] as const;
-/** Live clock sits just right of channel info (i), before the member pill. */
+/** Live clock sits immediately left of the close button. */
 const TOPBAR_CLOCK = ['orbit-clock'] as const;
 /** Video conference + callerid sit after search + notifications. */
 const TOPBAR_AFTER_NOTIFY = ['orbit-conference', 'orbit-callerid'] as const;
@@ -103,7 +103,7 @@ export function Topbar({ onMenu, onMembers }: { onMenu: () => void; onMembers: (
   const plugEnd = topbarItems.filter((u) => u.slot === 'topbar_end');
   const manageBadges = topbarItems.filter((u) => u.slot === 'chanadmin_badge');
   const showManage = isChannel && amOp;
-  // Channel info (i) when not managing the room — placed left of the clock.
+  // Channel info (i) when not managing the room.
   const showInfo = isChannel && !amOp;
   const isServer = bname === SERVER;
   const isNotices = isNoticeBuffer(bname);
@@ -159,7 +159,7 @@ export function Topbar({ onMenu, onMembers }: { onMenu: () => void; onMembers: (
           </div>
         )}
       </div>
-      {/* invite → search → notifications → camera → pin / manage / ChanServ → info → clock → members */}
+      {/* invite → search → notifications → camera → pin / manage / ChanServ → info → members → clock → close */}
       {plugLead.length > 0 && <span className="topbar__plugins topbar__hide-mobile">{renderPlugins(plugLead)}</span>}
       <UmodeBadges />
       {!isServer && <button className="topbar__search topbar__hide-mobile" title={t('topbar.search')} aria-label={t('topbar.search')} onClick={() => setSearching(true)}><Icon name="search" size={19} /></button>}
@@ -180,7 +180,6 @@ export function Topbar({ onMenu, onMembers }: { onMenu: () => void; onMembers: (
           <Icon name="info" size={19} />
         </button>
       )}
-      {plugClock.length > 0 && <span className="topbar__plugins topbar__hide-mobile">{renderPlugins(plugClock)}</span>}
       {isChannel && <button className="topbar__pill" onClick={onMembers} title={t('topbar.membersTitle')} aria-label={t('topbar.members')}><span className="dot" />{n}</button>}
       {!isServer && !isNotices && !isChannel && bname && !isBouncerServiceNick(bname) && (
         <button className="topbar__search" title={t('topbar.userInfo', { nick: label })}
@@ -190,6 +189,7 @@ export function Topbar({ onMenu, onMembers }: { onMenu: () => void; onMembers: (
       )}
       {/* Visio-away alert, etc. — immediately left of leave (desktop) / ⋮ (mobile). */}
       {plugEnd.map((u) => <PluginBoundary key={u.id} render={u.render} label="topbar_end" />)}
+      {plugClock.length > 0 && <span className="topbar__plugins topbar__clock">{renderPlugins(plugClock)}</span>}
       {!isServer && (
         <button className="topbar__leave topbar__hide-mobile" onClick={() => closeBuffer(bname)}
           title={isChannel ? t('sidebar.leaveRoom') : t('sidebar.closeConversation')}

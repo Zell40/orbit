@@ -100,11 +100,14 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M22 9l-6 6M16 9l6 6" />
     </>
   ),
-  // Chat bubble + slash — must not look like MemoServ's envelope.
+  // Private messages: open bubble while they are allowed, closed lock while +D blocks them.
   deafPriv: (
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+  ),
+  deafPrivOn: (
     <>
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-      <path d="M4.2 4.2 19.8 19.8" />
+      <rect x="5" y="11" width="14" height="9.2" rx="2" />
+      <path d="M8 11V7.8a4 4 0 0 1 8 0V11" />
     </>
   ),
 };

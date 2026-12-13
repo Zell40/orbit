@@ -94,7 +94,8 @@ export function MemberList({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <aside className={`members ${aslBrowser ? 'members--asl' : ''}`} aria-label={t('a11y.members')}>
       <div className="members__h">
-        <span>{t('topbar.membersCount', { n: all.length })}</span>
+        <span className="members__count-label">{t('topbar.membersCount', { n: all.length })}</span>
+        <span className="members__count-pill" title={t('topbar.membersTitle')} aria-label={t('topbar.membersCount', { n: all.length })}><span className="dot" />{all.length}</span>
         <button
           type="button"
           className={`members__aslbtn ${aslBrowser ? 'is-on' : ''}`}
