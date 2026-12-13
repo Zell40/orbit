@@ -2963,7 +2963,7 @@ html[data-density="compact"] .sysline { padding-top: .06rem; padding-bottom: .06
 .pm-x:hover { background: rgba(10,14,25,.7); transform: rotate(90deg); }
 
 .pm-cover {
-  height: 112px; position: relative; overflow: hidden;
+  height: 200px; position: relative; overflow: hidden;
   background:
     radial-gradient(130% 150% at 18% 0%, hsl(var(--hue), 88%, 64%), transparent 58%),
     radial-gradient(130% 170% at 92% 6%, hsl(calc(var(--hue) + 50), 82%, 56%), transparent 54%),
@@ -4024,7 +4024,7 @@ html[data-density="compact"] .sysline { padding-top: .06rem; padding-bottom: .06
   }
 
   /* Shorter cover banner */
-  .pm-cover { height: 80px; flex: none; }
+  .pm-cover { height: 150px; flex: none; }
 
   /* Smaller avatar ring and adjusted overlap */
   .pm-avwrap { width: 84px; height: 84px; }
