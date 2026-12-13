@@ -26,8 +26,10 @@ export function Avatar({
   if (src) {
     return (
       <span className="avatar group__avatar avatar--img" style={{ width: size, height: size, ...ringStyle }}>
-        <img src={src} alt={n} loading="lazy" decoding="async" width={size} height={size}
-          onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+        <span className="avatar__clip">
+          <img src={src} alt={n} loading="lazy" decoding="async" width={size} height={size}
+            onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+        </span>
       </span>
     );
   }
