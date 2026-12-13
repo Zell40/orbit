@@ -198,6 +198,44 @@ export function KickToast() {
   );
 }
 
+export function FriendToast() {
+  const { t } = useTranslation();
+  const notice = useActiveChat((s) => s.friendNotice);
+  const dismiss = useActiveChat((s) => s.dismissFriendNotice);
+  const openQuery = useActiveChat((s) => s.openQuery);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(dismiss, 8000);
+    return () => clearTimeout(timer);
+  }, [notice, dismiss]);
+  if (!notice) return null;
+  const body = notice.where === 'site'
+    ? t('banners.friendOnlineSite', { nick: notice.nick })
+    : t('banners.friendOnlineChat', { nick: notice.nick });
+  return (
+    <div className="kicktoast kicktoast--friend" role="status">
+      <span className="kicktoast__badge" aria-hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="9" cy="8" r="3.1" />
+          <path d="M3.8 18.4c.9-2.6 2.8-4 5.2-4s4.3 1.4 5.2 4" />
+          <path d="M16 8.2h4M18 6.2v4" />
+        </svg>
+      </span>
+      <div className="kicktoast__body">
+        <strong>{t('banners.friendOnlineTitle')}</strong>
+        <span className="kicktoast__sub">{body}</span>
+      </div>
+      <button
+        className="kicktoast__rejoin"
+        onClick={() => { openQuery(notice.nick); dismiss(); }}
+      >
+        {t('banners.friendOnlineOpen')}
+      </button>
+      <button className="kicktoast__close" onClick={dismiss} aria-label={t('profile.close')}>×</button>
+    </div>
+  );
+}
+
 /** Centered popup when NickServ sends an important notice (nick change, ghost, etc.). */
 export function NickServAlert() {
   const { t } = useTranslation();

@@ -161,6 +161,7 @@ export interface ChatState {
   settingsSection: string; // settings pane id ('profil' | 'compte' | …)
   reportSubject: string; // nick/channel prefilled into the report window
   kicked: KickInfo | null; // last time we got kicked — drives the dismissible toast
+  friendNotice: { nick: string; where: 'tchat' | 'site' } | null;
   nickServAlert: ServiceAlert | null; // incoming NickServ notice — centered popup
   nickError: { nick: string; code: string; text: string } | null; // 432/433 after a NICK attempt
   /** Nick requested at connect (before a 433 suffix). Used for optional RECOVER. */
@@ -206,6 +207,7 @@ export interface ChatState {
   setModal: (m: Modal) => void;
   openSettings: (section?: string) => void;
   dismissKick: () => void;
+  dismissFriendNotice: () => void;
   rejoinKicked: () => void;
   dismissNickServAlert: () => void;
   openStatusFromNickServAlert: () => void;
@@ -381,6 +383,7 @@ export function createChatStore(ns = '') {
     settingsSection: 'profil',
     reportSubject: '',
     kicked: null,
+    friendNotice: null,
     nickServAlert: null,
     nickError: null,
     wantedNick: '',
@@ -1067,6 +1070,7 @@ export function createChatStore(ns = '') {
       set({ drafts });
     },
     dismissKick() { set({ kicked: null }); },
+    dismissFriendNotice() { set({ friendNotice: null }); },
     dismissNickServAlert() { set({ nickServAlert: null }); },
     confirmNickRecover() {
       const s = get();

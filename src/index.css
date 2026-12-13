@@ -1886,6 +1886,7 @@ html[data-actions="off"] .msg-actions { display: none; }
 .topbar__leave:hover { background: var(--danger-soft, rgba(224,49,80,.14)); color: var(--danger); }
 .topbar .topbar__more { display: none; order: 42; }   /* overflow "⋮" is mobile-only (shown below the 880px breakpoint) */
 .topbar__plugins { display: inline-flex; align-items: center; flex: none; }
+.topbar__plugins:not(:has(*)), .topbar__umodes:not(:has(*)) { display: none; }
 .topbar__searchicon { display: inline-flex; opacity: .7; }
 .topbar__searchinput { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: .95rem; color: var(--ink); outline: none; }
 .topbar__searchclose { flex: none; display: inline-flex; align-items: center; border: 0; background: none; color: var(--muted); cursor: pointer; padding: .3rem .5rem; border-radius: 8px; }
@@ -3260,6 +3261,11 @@ html[data-density="compact"] .sysline { padding-top: .06rem; padding-bottom: .06
 .kicktoast--ban { border-left: 4px solid var(--danger); }
 .kicktoast--restricted { border-left: 4px solid color-mix(in srgb, var(--danger) 72%, #c47a2a); }
 .kicktoast--moderated { border-left: 4px solid var(--accent); }
+.kicktoast--friend { border-left: 4px solid #0f766e; }
+.kicktoast--friend .kicktoast__badge {
+  color: #0f766e;
+  background: color-mix(in srgb, #0f766e 14%, var(--bg));
+}
 .kicktoast__badge {
   flex: none; width: 2.35rem; height: 2.35rem; border-radius: 50%;
   display: grid; place-items: center; margin-top: .05rem;

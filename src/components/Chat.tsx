@@ -7,7 +7,7 @@ import { TabBar, Sidebar } from './chat/Sidebar';
 import { Topbar } from './chat/Topbar';
 import { ChannelTopicBanner } from './chat/ChannelTopicBanner';
 import { MemberList } from './chat/MemberList';
-import { ReconnectBanner, KickToast, NickServAlert, BouncerVisualBanner, JoinDeniedPanel, ConfirmEmailBanner, NickRecoverPrompt, PmHistoryBar, PmHistoryClosePrompt, PmHistoryClearAllPrompt } from './chat/Banners';
+import { ReconnectBanner, KickToast, FriendToast, NickServAlert, BouncerVisualBanner, JoinDeniedPanel, ConfirmEmailBanner, NickRecoverPrompt, PmHistoryBar, PmHistoryClosePrompt, PmHistoryClearAllPrompt } from './chat/Banners';
 import { usePluginRegistry } from '../modules/registry';
 import { PluginBoundary } from './PluginBoundary';
 import { FriendsPanel } from './chat/FriendsPanel';
@@ -106,6 +106,7 @@ export function Chat({ locked = false }: { locked?: boolean }) {
       <Modals />
       {profileOpen && <Suspense fallback={null}><ProfileModal /></Suspense>}
       <KickToast />
+      <FriendToast />
       <NickServAlert />
       <ConfirmEmailBanner />
       <NickRecoverPrompt />

@@ -532,17 +532,24 @@ export function makeNumerics({ get, set, helpers, closedChannels, lastCantSend, 
         const targets = (msg.params[1] || '').split(',').map((t) => t.split('!')[0]).filter(Boolean);
         if (!targets.length) return true;
         const online = { ...get().friendsOnline };
+        let notice: { nick: string; where: 'tchat' } | null = null;
         for (const t of targets) {
-          const wasOff = !online[t.toLowerCase()];
-          online[t.toLowerCase()] = true;
-          if (wasOff && get().friends.some((f) => f.toLowerCase() === t.toLowerCase())) {
-            desktopNotify('Ami en ligne', `${t} vient de se connecter`);
+          const key = t.toLowerCase();
+          const prev = online[key];
+          online[key] = true;
+          // First MONITOR snapshot is unknown→online: don't toast everyone already there.
+          if (prev === false && get().friends.some((f) => f.toLowerCase() === key)) {
+            notice = { nick: t, where: 'tchat' };
+            desktopNotify(
+              i18n.t('banners.friendOnlineTitle'),
+              i18n.t('banners.friendOnlineChat', { nick: t }),
+            );
             if (get().prefs.sound) blip();
           }
           // Open PM still waiting for this peer → CONNEXION (even without a shared channel).
           announcePmOnline(get().buffers, helpers.sysLine, t, Date.now());
         }
-        set({ friendsOnline: online });
+        set({ friendsOnline: online, ...(notice ? { friendNotice: notice } : {}) });
         return true;
       }
       case '731': { // RPL_MONOFFLINE

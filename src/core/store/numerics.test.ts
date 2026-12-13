@@ -26,6 +26,7 @@ function setup(over: Record<string, unknown> = {}, historyAsked = new Set<string
     banlists: {}, exceptlists: {}, invexlists: {},
     filterlists: {} as Record<string, { mask: string; by: string; ts: number }[]>,
     friends: [], friendsOnline: {} as Record<string, boolean>,
+    friendNotice: null as { nick: string; where: string } | null,
     prefs: { sound: false }, whois,
     profileUser: '', nickError: null as { nick: string; code: string; text: string } | null,
     userCmdEchoUntil: 0,
@@ -261,6 +262,21 @@ describe('store numerics handler', () => {
     expect(handleNumerics(mk('401', ['me', 'Harry', 'No such nick']))).toBe(true);
     expect(sys).toHaveLength(0);
     expect(server.some((t) => t.includes('Harry'))).toBe(true);
+  });
+
+  it('730 notifies a friend only after they were known offline, not on the first snapshot', () => {
+    const { handleNumerics, state } = setup({
+      friends: ['Bob'],
+      friendsOnline: {},
+      friendNotice: null,
+      prefs: { sound: false },
+    });
+    expect(handleNumerics(mk('730', ['me', 'Bob']))).toBe(true);
+    expect(state.friendsOnline.bob).toBe(true);
+    expect(state.friendNotice).toBeNull();
+    state.friendsOnline = { bob: false };
+    expect(handleNumerics(mk('730', ['me', 'Bob']))).toBe(true);
+    expect(state.friendNotice).toEqual({ nick: 'Bob', where: 'tchat' });
   });
 
   it('731 MONITOR offline announces once in an open PM on session resume', () => {
