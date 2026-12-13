@@ -551,6 +551,21 @@ describe('store numerics handler', () => {
     expect(server.at(-1)).toBe('345 Nael * is connecting from an unknown autonomous system');
   });
 
+  it('welcome and luser numerics are plain Info, not an unknown-code badge', () => {
+    const { handleNumerics, server, serverKind } = setup();
+    expect(handleNumerics(mk('001', ['Boub20', 'Welcome to the EntreNous.chat IRC Network Boub20!']))).toBe(true);
+    expect(handleNumerics(mk('002', ['Boub20', 'Your host is irc.entrenous.chat, running InspIRCd']))).toBe(true);
+    expect(handleNumerics(mk('252', ['Boub20', '15', 'operator(s) online']))).toBe(true);
+    expect(handleNumerics(mk('265', ['Boub20', 'Current local users: 26 Max: 29']))).toBe(true);
+    expect(serverKind).toEqual(['info', 'info', 'info', 'info']);
+    expect(server).toEqual([
+      'Welcome to the EntreNous.chat IRC Network Boub20!',
+      'Your host is irc.entrenous.chat, running InspIRCd',
+      '15 operator(s) online',
+      'Current local users: 26 Max: 29',
+    ]);
+  });
+
   it('520 marks the buffer as oper-only', () => {
     const { handleNumerics, state } = setup();
     expect(handleNumerics(mk('520', ['me', '#opers', 'Need to be opered']))).toBe(true);

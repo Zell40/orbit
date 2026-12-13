@@ -553,8 +553,8 @@ export const SystemLine = memo(function SystemLine({ m }: { m: ChatMessage }) {
         <div className="infoline__head">
           <span className="infoline__tag">{code ? `${tag} ${code}` : tag}</span>
           <CalloutTime ts={m.ts} />
-          <span className="infoline__txt">{formatIrc(infoText, false, linkPreviews)}</span>
         </div>
+        <span className="infoline__txt">{formatIrc(infoText, false, linkPreviews)}</span>
         <CalloutPreviews text={infoText} />
       </div>
     );

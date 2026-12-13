@@ -781,7 +781,11 @@ export function makeNumerics({ get, set, helpers, closedChannels, lastCantSend, 
         return true;
       }
       const body = (label && !serverText ? `[${label}]` : msg.params.slice(1).join(' ')).trim();
-      serverLine(body || code, 'raw', code);
+      // Named replies (001 welcome, 002 your host, 251–266 lusers, …) are plain
+      // Info and group into one status card. Only a code Orbit has no name for
+      // keeps the "unknown" badge, so it can be labelled later.
+      if (label) serverLine(body || label, 'info');
+      else serverLine(body || code, 'raw', code);
       return true;
     }
 

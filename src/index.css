@@ -1479,9 +1479,14 @@ html[data-mono="on"] .line { font-family: var(--mono); font-size: .92rem; }
 .infoline { display: flex; flex-direction: column; align-items: stretch; gap: .35rem; margin: .22rem 1.1rem; padding: .42rem .7rem; border-radius: 8px;
   background: rgba(59,123,255,.08); border: 1px solid rgba(59,123,255,.24); border-left: 3px solid var(--blue, #3b7bff); }
 .infoline__head { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; min-width: 0; }
-.infoline__tag { flex: none; font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-  padding: .2rem .55rem; border-radius: 999px; line-height: 1.2; background: #3b7bff; color: #fff; box-shadow: 0 2px 6px -2px rgba(59,123,255,.6); }
-.infoline__txt { flex: 1; min-width: 0; font-size: .9rem; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
+.infoline__tag { flex: none; max-width: 100%; font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  padding: .2rem .55rem; border-radius: 999px; line-height: 1.2; background: #3b7bff; color: #fff; box-shadow: 0 2px 6px -2px rgba(59,123,255,.6);
+  overflow-wrap: anywhere; }
+/* Beside a short "Info" badge the sentence stays on the row. A long badge
+   (or a narrow phone) wraps the sentence onto the next line at full width
+   instead of squeezing it into the leftover pixels. */
+.infoline__head > .infoline__txt { flex: 1 1 14rem; min-width: min(100%, 14rem); }
+.infoline__txt { flex: 1; min-width: 0; font-size: .9rem; line-height: 1.45; color: var(--ink-2); overflow-wrap: break-word; }
 .infoline__body { display: flex; flex-direction: column; align-items: stretch; gap: .28rem; min-width: 0; }
 .infoline__body--stack .infoline__txt + .infoline__txt {
   padding-top: .38rem; border-top: 1px solid rgba(59,123,255,.18);
