@@ -258,7 +258,11 @@ export function ProfileModal() {
           <div className="pm-name" style={info?.oper ? { color: IRCOP_COLOR } : genderColor ? { color: genderColor } : undefined}>
             {info?.nick || nick}
             {info?.account && <span className="pm-check" title={t('whois.registeredTitle', { account: info.account })}>✓</span>}
-            {info?.oper && <span className="pm-oper" title={operTip} aria-label={operTip}>🛡</span>}
+            {info?.oper && (
+              <span className="pm-oper" title={operTip} aria-label={operTip}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2 4.5 5.2v6.2c0 4.6 3.1 8.2 7.5 9.6 4.4-1.4 7.5-5 7.5-9.6V5.2L12 2.2z"/></svg>
+              </span>
+            )}
           </div>
           <div className="pm-handle">{info?.loading && !info?.user ? t('whois.loading') : (info?.account ? `@${info.account}` : t('whois.visitor'))}</div>
           {profile && (profile.age || profile.genderLabel || profile.city) && (
