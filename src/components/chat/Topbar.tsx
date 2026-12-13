@@ -17,8 +17,12 @@ import { useAvatarUrl } from '@/platform/avatars';
 
 /** Preferred order for left-cluster topbar plugins (invite). */
 const TOPBAR_LEAD = ['invite'] as const;
-/** Live clock sits immediately left of the close button. */
-const TOPBAR_CLOCK = ['orbit-clock'] as const;
+/** Live clock sits immediately left of the close button.
+ *  Sandboxed plugins are registered as `sbx:<filename>` (see mountSandboxedPlugin). */
+const TOPBAR_CLOCK = ['orbit-clock', 'sbx:orbit-clock.js'] as const;
+function isClockPlugin(plugin: string) {
+  return plugin === 'orbit-clock' || /(^|[:/])orbit-clock(\.js)?(\?|$)/.test(plugin);
+}
 /** Video conference + callerid sit after search + notifications. */
 const TOPBAR_AFTER_NOTIFY = ['orbit-conference', 'orbit-callerid'] as const;
 /** ChanServ sits to the right of room settings (sliders), before channel info. */
@@ -90,15 +94,14 @@ export function Topbar({ onMenu, onMembers }: { onMenu: () => void; onMembers: (
   const n = members ? Object.keys(members).length : 0;
   const plug = topbarItems.filter((u) => u.slot === 'topbar_item');
   const leadNames = new Set<string>(TOPBAR_LEAD);
-  const clockNames = new Set<string>(TOPBAR_CLOCK);
   const afterNotifyNames = new Set<string>(TOPBAR_AFTER_NOTIFY);
   const afterManageNames = new Set<string>(TOPBAR_AFTER_MANAGE);
   const plugLead = sortByPluginOrder(plug.filter((u) => leadNames.has(u.plugin)), TOPBAR_LEAD);
-  const plugClock = sortByPluginOrder(plug.filter((u) => clockNames.has(u.plugin)), TOPBAR_CLOCK);
+  const plugClock = sortByPluginOrder(plug.filter((u) => isClockPlugin(u.plugin)), TOPBAR_CLOCK);
   const plugAfterNotify = sortByPluginOrder(plug.filter((u) => afterNotifyNames.has(u.plugin)), TOPBAR_AFTER_NOTIFY);
   const plugAfterManage = sortByPluginOrder(plug.filter((u) => afterManageNames.has(u.plugin)), TOPBAR_AFTER_MANAGE);
   const plugRest = plug.filter((u) =>
-    !leadNames.has(u.plugin) && !clockNames.has(u.plugin)
+    !leadNames.has(u.plugin) && !isClockPlugin(u.plugin)
     && !afterNotifyNames.has(u.plugin) && !afterManageNames.has(u.plugin));
   const plugEnd = topbarItems.filter((u) => u.slot === 'topbar_end');
   const manageBadges = topbarItems.filter((u) => u.slot === 'chanadmin_badge');

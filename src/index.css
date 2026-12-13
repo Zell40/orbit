@@ -1881,9 +1881,10 @@ html[data-actions="off"] .msg-actions { display: none; }
 .topbar__privdeaf.is-on:hover { background: color-mix(in srgb, var(--danger, #d6465f) 22%, var(--bg)); }
 .topbar__search:hover { background: var(--bg-soft-2); color: var(--ink); }
 /* Leave/close the current window (parts a channel, closes a DM) — far-right of the header. */
-.topbar__leave { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; transition: background .13s, color .13s; }
+.topbar__clock { order: 40; }
+.topbar__leave { order: 41; flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; transition: background .13s, color .13s; }
 .topbar__leave:hover { background: var(--danger-soft, rgba(224,49,80,.14)); color: var(--danger); }
-.topbar .topbar__more { display: none; }   /* overflow "⋮" is mobile-only (shown below the 880px breakpoint) */
+.topbar .topbar__more { display: none; order: 42; }   /* overflow "⋮" is mobile-only (shown below the 880px breakpoint) */
 .topbar__plugins { display: inline-flex; align-items: center; flex: none; }
 .topbar__searchicon { display: inline-flex; opacity: .7; }
 .topbar__searchinput { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: .95rem; color: var(--ink); outline: none; }
