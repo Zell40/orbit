@@ -3143,7 +3143,7 @@ html[data-density="compact"] .sysline { padding-top: .06rem; padding-bottom: .06
 /* values fade smoothly when they update (no harsh snap on refresh) */
 .pm-row__v, .pm-handle { transition: opacity .2s, color .2s; }
 .pm-btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 10px 24px -8px rgba(20,82,204,.6); }
-.pm-btn--primary:hover { background: var(--accent-d); box-shadow: 0 14px 30px -8px rgba(20,82,204,.75); }
+.pm-btn--primary:hover:not(:disabled) { background: var(--accent-d); border-color: var(--accent-d); color: #fff; box-shadow: 0 14px 30px -8px rgba(20,82,204,.75); }
 
 .pm-info {
   display: grid; grid-template-columns: 1fr 1fr; gap: .15rem .6rem; padding: .6rem 1.2rem 1.3rem;
