@@ -3,6 +3,7 @@ import { makeNumerics } from './numerics';
 import { saveChanUrls } from './persistence';
 import { setExpectedBootChannels } from '../../lib/boot-ready';
 import { Numerics } from '../irc/numerics';
+import i18n from '../i18n';
 import { clearPmPeerOffline, markMphistoryStored } from './pm-presence';
 import type { IrcMessage } from '../irc/types';
 import type { ChatState } from '../store';
@@ -563,6 +564,27 @@ describe('store numerics handler', () => {
       'Your host is irc.entrenous.chat, running InspIRCd',
       '15 operator(s) online',
       'Current local users: 26 Max: 29',
+    ]);
+  });
+
+  it('250 RPL_STATSCONN is a known info line', () => {
+    const { handleNumerics, server, serverKind } = setup();
+    const text = 'Highest connection count: 31 (29 clients) (162 connections received)';
+    expect(handleNumerics(mk('250', ['me', text]))).toBe(true);
+    expect(serverKind).toEqual(['info']);
+    expect(server).toEqual([text]);
+  });
+
+  it('569 is the connection ASN, and 770 lists the metadata keys the server allows', () => {
+    const { handleNumerics, server, serverKind } = setup();
+    expect(handleNumerics(mk('569', ['me', 'Boub20138', '*', 'is connecting from an unknown autonomous system']))).toBe(true);
+    expect(handleNumerics(mk('569', ['me', 'Nael', '64496', 'is connecting from AS64496 [Example Corp]']))).toBe(true);
+    expect(handleNumerics(mk('770', ['me', 'avatar', 'bio', 'pronouns', 'timezone', 'url']))).toBe(true);
+    expect(serverKind).toEqual(['info', 'info', 'info']);
+    expect(server).toEqual([
+      i18n.t('system.asnUnknown', { nick: 'Boub20138' }),
+      i18n.t('system.asnKnownOrg', { nick: 'Nael', asn: '64496', org: 'Example Corp' }),
+      i18n.t('system.metadataAllowed', { keys: 'avatar, bio, pronouns, timezone, url' }),
     ]);
   });
 

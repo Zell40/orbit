@@ -16,6 +16,7 @@ import type { IrcMessage, WhoisInfo } from '../irc/types';
 import type { StoreApi } from 'zustand';
 import type { ChatState } from '../store';
 import { findWhoisKey, type StoreHelpers } from './helpers';
+import { asnToken } from '@/lib/whois-card';
 
 // /whois typed in a window. Kept beside the WhoisInfo map: opening the profile
 // (or a second WHOIS under another nick case) must not drop the destination.
@@ -89,6 +90,12 @@ export function makeWhois({ get, set, patchWhois, sysLine, serverLine, persistNs
     if (w.secure) p(`${n} is using a secure connection (TLS)`);
     if (w.certfp) p(`${n} has client certificate ${w.certfp}`);
     if (w.actualHost) p(`${n} is actually using ${w.actualHost}`);
+    if (w.asn) {
+      const num = w.asn.replace(/^AS/i, '');
+      p(/^\d+$/.test(num)
+        ? i18n.t('system.asnKnown', { nick: n, asn: num })
+        : i18n.t('system.asnUnknown', { nick: n }));
+    }
     for (const sp of w.special ?? []) {
       const line = sp.trim();
       if (line && line !== '*') p(`${n} ${line}`);
@@ -199,8 +206,17 @@ export function makeWhois({ get, set, patchWhois, sysLine, serverLine, persistNs
         if (extra) appendSpecial(msg.params[1], extra);
         return true;
       }
+      case '569': { // RPL_WHOISASN — <me> <nick> <asn|*> :is connecting from …
+        const parsed = asnToken(msg.params);
+        if (!parsed) return false;
+        const inflight = get().whois[parsed.nick]
+          || Object.values(get().whois).find((w) => canon(w.nick) === canon(parsed.nick));
+        if (inflight) patchWhois(inflight.nick, (w) => ({ ...w, asn: parsed.asn }));
+        // The status line is printed by the numerics handler (this returns false).
+        return false;
+      }
       case '344': // RPL_WHOISCOUNTRY (InspIRCd / Unreal geo)
-      case '345': { // RPL_WHOISASN
+      case '345': { // older ASN placement on some networks
         const who = msg.params[1];
         if (!who) return false;
         const extra = (msg.params[msg.params.length - 1] || '').trim();

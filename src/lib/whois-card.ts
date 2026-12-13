@@ -31,6 +31,17 @@ export function profileAccountFromLine(line: string): string {
   }
 }
 
+/** RPL_WHOISASN (569): <me> <nick> <asn|*> [:is connecting from AS…]. `*` means unknown. */
+export function asnToken(params: string[]): { nick: string; asn: string; org: string } | null {
+  const nick = (params[1] || '').trim();
+  if (!nick) return null;
+  const raw = (params[2] || '').trim();
+  const trailing = params.length > 3 ? (params[params.length - 1] || '') : (/^is connecting/i.test(raw) ? raw : '');
+  const org = /\[([^\]]+)\]/.exec(trailing)?.[1]?.trim() || '';
+  if (!raw || /^is connecting from/i.test(raw)) return { nick, asn: '*', org };
+  return { nick, asn: raw.replace(/^AS/i, ''), org };
+}
+
 /** "is connecting from France" / "is connecting from an unknown country". */
 export function connectingPlace(line: string): 'unknown' | string | null {
   const m = line.trim().match(/^is connecting from (.+)$/i);

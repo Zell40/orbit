@@ -6,6 +6,9 @@ describe('Numerics (client.numerics)', () => {
 
   it('maps codes to their RPL/ERR names', () => {
     expect(n.name('001')).toBe('RPL_WELCOME');
+    expect(n.name('250')).toBe('RPL_STATSCONN');
+    expect(n.name('569')).toBe('RPL_WHOISASN');
+    expect(n.name('770')).toBe('RPL_METADATASUBOK');
     expect(n.name('322')).toBe('RPL_LIST');
     expect(n.name('433')).toBe('ERR_NICKNAMEINUSE');
     expect(n.name('470')).toBe('ERR_LINKCHANNEL');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { connectingPlace, isProfileInfoLine, localCountryName, parseWhoisChannels, profileAccountFromLine, profileUrl, reputationTier } from './whois-card';
+import { asnToken, connectingPlace, isProfileInfoLine, localCountryName, parseWhoisChannels, profileAccountFromLine, profileUrl, reputationTier } from './whois-card';
 
 describe('profile card helpers', () => {
   it('builds the public profile from the NickServ account', () => {
@@ -8,6 +8,15 @@ describe('profile card helpers', () => {
     expect(profileAccountFromLine('Profil: https://ieg.entrenous.chat/profil/Harry/')).toBe('Harry');
     expect(profileAccountFromLine('Profil: https://www.reseau-entrenous.fr/profil/Harry')).toBe('Harry');
     expect(isProfileInfoLine('is connecting from France')).toBe(false);
+  });
+
+  it('reads the ASN token from numeric 569', () => {
+    expect(asnToken(['me', 'Boub20138', '*', 'is connecting from an unknown autonomous system'])).toEqual({
+      nick: 'Boub20138', asn: '*', org: '',
+    });
+    expect(asnToken(['me', 'Nael', '64496', 'is connecting from AS64496 [Example Corp]'])).toEqual({
+      nick: 'Nael', asn: '64496', org: 'Example Corp',
+    });
   });
 
   it('recognises a missing country separately from a named one', () => {

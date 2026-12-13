@@ -109,6 +109,10 @@ export function ProfileModal() {
   const shownModes = info?.modes || (isMe ? myUmodes : '');
   if (shownModes) rows.push(['⚙️', 'umodes', formatUserModes(shownModes)]);
   if (info?.certfp) rows.push(['🔑', 'certfp', <code className="pm-fp">{info.certfp}</code>]);
+  if (info?.asn) {
+    const num = info.asn.replace(/^AS/i, '');
+    rows.push(['🌐', 'asn', /^\d+$/.test(num) ? t('whois.asnValue', { asn: num }) : t('whois.asnUnknown')]);
+  }
   const seenInfo = new Set<string>();
   let sawScore = false;
   let sawGroups = false;

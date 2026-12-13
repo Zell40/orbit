@@ -25,6 +25,7 @@ import {
   takeMphistoryStored,
 } from './pm-presence';
 import { setActiveOwner } from '@/lib/identity-storage';
+import { asnToken } from '@/lib/whois-card';
 
 interface NumericsDeps {
   get: StoreApi<ChatState>['getState'];
@@ -778,6 +779,26 @@ export function makeNumerics({ get, set, helpers, closedChannels, lastCantSend, 
       const umodeNote = translateUmodeNotice(serverText, get().nick);
       if (umodeNote !== null) {
         if (umodeNote) serverLine(umodeNote, 'info');
+        return true;
+      }
+      if (code === '569') {
+        const parsed = asnToken(msg.params);
+        const nick = parsed?.nick || msg.params[1] || '';
+        const asn = (parsed?.asn || '*').replace(/^AS/i, '');
+        const org = parsed?.org || '';
+        const text = /^\d+$/.test(asn)
+          ? (org
+            ? i18n.t('system.asnKnownOrg', { nick, asn, org })
+            : i18n.t('system.asnKnown', { nick, asn }))
+          : i18n.t('system.asnUnknown', { nick });
+        serverLine(text, 'info');
+        return true;
+      }
+      if (code === '770') {
+        const keys = msg.params.slice(1).join(' ').split(/\s+/).map((k) => k.trim()).filter(Boolean);
+        serverLine(keys.length
+          ? i18n.t('system.metadataAllowed', { keys: keys.join(', ') })
+          : (serverText || code), 'info');
         return true;
       }
       const body = (label && !serverText ? `[${label}]` : msg.params.slice(1).join(' ')).trim();

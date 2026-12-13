@@ -32,6 +32,14 @@ function setup(initial: Record<string, WhoisInfo> = {}, nick = 'me') {
 }
 
 describe('makeWhois — building the WhoisInfo', () => {
+  it('569 stores the ASN on an open profile and leaves the status line to numerics', () => {
+    const { w, whois } = setup({ Boub20138: { nick: 'Boub20138', loading: true } });
+    expect(w.handleWhois(parseLine(':srv 569 me Boub20138 * :is connecting from an unknown autonomous system'))).toBe(false);
+    expect(whois().Boub20138?.asn).toBe('*');
+    expect(w.handleWhois(parseLine(':srv 569 me Bob 64496 :is connecting from AS64496'))).toBe(false);
+    expect(whois().Bob).toBeUndefined();
+  });
+
   it('assembles fields from the numeric stream', () => {
     const { w, whois } = setup();
     w.handleWhois(parseLine(':srv 311 me bob user host.name * :Real Name'));
