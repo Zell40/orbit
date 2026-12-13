@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asnToken, connectingPlace, isProfileInfoLine, localCountryName, parseWhoisChannels, profileAccountFromLine, profileUrl, reputationTier } from './whois-card';
+import { asnToken, connectingPlace, isProfileInfoLine, localCountryName, operLabel, parseWhoisChannels, profileAccountFromLine, profileUrl, reputationTier } from './whois-card';
 
 describe('profile card helpers', () => {
   it('builds the public profile from the NickServ account', () => {
@@ -35,6 +35,17 @@ describe('profile card helpers', () => {
     expect(reputationTier(500)).toBe('fair');
     expect(reputationTier(10)).toBe('low');
     expect(reputationTier(-1)).toBe('bad');
+  });
+
+  it('names the oper class from the WHOIS operator line', () => {
+    expect(operLabel('is a server operator')).toEqual({ key: 'whois.operIrc' });
+    expect(operLabel('is an operator')).toEqual({ key: 'whois.operIrc' });
+    expect(operLabel('is an Administrator')).toEqual({ key: 'whois.operAdmin' });
+    expect(operLabel('is a NetAdmin')).toEqual({ key: 'whois.operAdmin' });
+    expect(operLabel('is a Helper')).toEqual({ key: 'whois.operHelper' });
+    expect(operLabel('is a Services-Admin')).toEqual({ key: 'whois.operAdmin' });
+    expect(operLabel('is a Global')).toEqual({ key: 'whois.operNamed', name: 'Global' });
+    expect(operLabel(undefined)).toEqual({ key: 'whois.operIrc' });
   });
 
   it('turns WHOIS channel tokens into coloured tags', () => {

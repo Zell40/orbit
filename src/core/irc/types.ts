@@ -80,6 +80,7 @@ export interface WhoisInfo {
   away?: string;          // RPL_AWAY message
   secure?: boolean;       // RPL_WHOISSECURE
   oper?: boolean;         // RPL_WHOISOPERATOR
+  operLine?: string;      // 313 text: "is a Helper", "is an Administrator", …
   bot?: boolean;          // RPL_WHOISBOT
   actualHost?: string;    // RPL_WHOISACTUALLY / HOST
   offline?: boolean;      // populated from WHOWAS (user is no longer connected)

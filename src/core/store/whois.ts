@@ -162,9 +162,12 @@ export function makeWhois({ get, set, patchWhois, sysLine, serverLine, persistNs
       case '312': // RPL_WHOISSERVER: <me> <nick> <server> :<info>
         patchWhois(msg.params[1], (w) => ({ ...w, server: msg.params[2], serverInfo: msg.params[3] }));
         return true;
-      case '313': // RPL_WHOISOPERATOR
-        patchWhois(msg.params[1], (w) => ({ ...w, oper: true }));
+      case '313': { // RPL_WHOISOPERATOR — "is a Helper" / "is an Administrator" / "is a server operator"
+        const line = (msg.params[msg.params.length - 1] || '').trim();
+        const text = line && line !== msg.params[1] ? line : '';
+        patchWhois(msg.params[1], (w) => ({ ...w, oper: true, ...(text ? { operLine: text } : {}) }));
         return true;
+      }
       case '317': // RPL_WHOISIDLE: <me> <nick> <idle> <signon> :seconds idle, signon time
         patchWhois(msg.params[1], (w) => ({ ...w, idle: Number(msg.params[2]) || 0, signon: Number(msg.params[3]) || 0 }));
         return true;

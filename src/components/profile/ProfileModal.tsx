@@ -10,7 +10,7 @@ import { useActiveChat } from '@/core/networks';
 import { findWhoisKey } from '@/core/store/helpers';
 import { GENDER_COLOR, genderFromLabel, parseProfileGecos, type ProfileGecos } from '@/lib/profile-gecos';
 import { fetchWpProfile, type WpProfile } from '@/platform/profile-gecos';
-import { connectingPlace, isProfileInfoLine, localCountryName, parseWhoisChannels, profileAccountFromLine, profileUrl, reputationTier } from '@/lib/whois-card';
+import { connectingPlace, isProfileInfoLine, localCountryName, operLabel, parseWhoisChannels, profileAccountFromLine, profileUrl, reputationTier } from '@/lib/whois-card';
 
 // Which info rows take the full width — keyed by stable id (not the translated label).
 const PM_WIDE_KEYS = new Set(['identifier', 'server', 'channels', 'certfp', 'info', 'country', 'umodes', 'bio', 'url']);
@@ -214,6 +214,8 @@ export function ProfileModal() {
   const profile = profileEarly || siteProfile;
   const genderColor = profile?.genderLabel ? GENDER_COLOR[profile.gender] : undefined;
   const banner = coverImage(site?.cover);
+  const operKind = info?.oper ? operLabel(info.operLine) : undefined;
+  const operTip = operKind ? t(operKind.key, { name: operKind.name || '' }) : '';
   const photo = site?.avatar || info?.meta?.avatar;
 
   return (
@@ -256,6 +258,7 @@ export function ProfileModal() {
           <div className="pm-name" style={info?.oper ? { color: IRCOP_COLOR } : genderColor ? { color: genderColor } : undefined}>
             {info?.nick || nick}
             {info?.account && <span className="pm-check" title={t('whois.registeredTitle', { account: info.account })}>✓</span>}
+            {info?.oper && <span className="pm-oper" title={operTip} aria-label={operTip}>🛡</span>}
           </div>
           <div className="pm-handle">{info?.loading && !info?.user ? t('whois.loading') : (info?.account ? `@${info.account}` : t('whois.visitor'))}</div>
           {profile && (profile.age || profile.genderLabel || profile.city) && (
@@ -269,18 +272,16 @@ export function ProfileModal() {
         </div>
         </div>
 
-        <div className="pm-meta">
-          <div className="pm-badges">
-            <span className={`pm-status pm-status--${statusKey}`}>● {statusText}</span>
-            {info?.bot && <span className="pm-badge pm-badge--bot">🤖 BOT</span>}
-            {info?.oper && <span className="pm-badge pm-badge--op">🛡 {t('whois.badgeOp')}</span>}
-            {info?.account
-              ? <span className="pm-badge pm-badge--ok">✓ {t('whois.badgeRegistered')}</span>
-              : <span className="pm-badge">{t('whois.badgeGuest')}</span>}
-            {info?.secure && <span className="pm-badge">🔒 TLS</span>}
+        {(info?.bot || info?.away) && (
+          <div className="pm-meta">
+            {info?.bot && (
+              <div className="pm-badges">
+                <span className="pm-badge pm-badge--bot">🤖 BOT</span>
+              </div>
+            )}
+            {info?.away && <div className="pm-away">💤 {info.away}</div>}
           </div>
-          {info?.away && <div className="pm-away">💤 {info.away}</div>}
-        </div>
+        )}
 
         <div className="pm-stats">
           <div className="pm-stat">
@@ -343,7 +344,7 @@ export function ProfileModal() {
             <div className="pm-skeleton"><i /><i /><i /></div>
           )}
           {rows.map(([icon, k, v], i) => (
-            <div className={`pm-row ${PM_WIDE_KEYS.has(k) ? 'pm-row--wide' : ''}`} key={`${k}-${i}`}>
+            <div className={`pm-row ${PM_WIDE_KEYS.has(k) ? 'pm-row--wide' : ''} ${k === 'channels' ? 'pm-row--top' : ''}`} key={`${k}-${i}`}>
               <span className="pm-row__ic">{icon}</span>
               <div className="pm-row__txt">
                 <div className="pm-row__k">{t('whois.' + k)}</div>

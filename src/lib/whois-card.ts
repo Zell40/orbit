@@ -8,6 +8,21 @@ const PROFILE_HOSTS = [
 const PREFIXES = '~&!@%+';
 const TOP_PREFIX = ['~', '&', '!', '@', '%', '+'];
 
+/** RPL_WHOISOPERATOR (313). The server names the oper class: "is a Helper". */
+export function operLabel(line: string | undefined): { key: string; name?: string } {
+  const raw = (line || '').trim().replace(/\.+$/, '');
+  const matched = raw.match(/^is an?\s+(.+)$/i);
+  const type = (matched ? matched[1] : raw).trim();
+  const key = type.toLowerCase().replace(/[_-]+/g, ' ');
+  if (!key || key === 'server operator' || key === 'irc operator' || key === 'operator') {
+    return { key: 'whois.operIrc' };
+  }
+  if (key === 'network service') return { key: 'whois.operService' };
+  if (key.includes('help')) return { key: 'whois.operHelper' };
+  if (key.includes('admin')) return { key: 'whois.operAdmin' };
+  return { key: 'whois.operNamed', name: type };
+}
+
 /** Public profile of a registered NickServ account. Guests have none. */
 export function profileUrl(account: string): string {
   return PROFILE_HOST + encodeURIComponent(account) + '/';
