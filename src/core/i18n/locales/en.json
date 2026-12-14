@@ -48,6 +48,7 @@
     "notifications": "Notifications",
     "closeSearch": "Close search",
     "membersCount": "Members · {{n}}",
+    "chatters": "chatters",
     "publicChannel": "Public channel · {{n}} members",
     "commonChannels": "Common channels",
     "searchIn": "Search in {{label}}…",
@@ -1799,17 +1800,19 @@
       "title": "Local time"
     },
     "invite": {
-      "panelTitle": "Invite",
-      "tip": "Invite friends",
+      "panelTitle": "Add a friend",
+      "tip": "Add a friend",
       "inRoom": "Invite friends to {{chan}}",
       "inRoomSub": "A link to share (WhatsApp, Discord…). No account needed.",
-      "duel": "Challenge a friend to chess",
-      "duelSub": "They click, they play you — refereed by GameServ, no sign-up.",
+      "search": "Nickname in this room…",
+      "add": "Add",
+      "already": "Already a friend",
+      "noMatch": "No matching member.",
+      "seeFriends": "See my friends",
       "shared": "Link shared ✓",
       "copied": "Link copied ✓ — paste it anywhere",
       "copyThis": "Copy this link:",
-      "roomShare": "Join me on {{chan}} · {{brand}}",
-      "duelShare": "Chess challenge on {{brand}}"
+      "roomShare": "Join me on {{chan}} · {{brand}}"
     },
     "games": {
       "title": "Games",

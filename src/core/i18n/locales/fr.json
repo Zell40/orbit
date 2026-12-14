@@ -48,6 +48,7 @@
     "notifications": "Notifications",
     "closeSearch": "Fermer la recherche",
     "membersCount": "Membres · {{n}}",
+    "chatters": "tchateurs",
     "publicChannel": "Salon public · {{n}} membres",
     "commonChannels": "Salons communs",
     "searchIn": "Rechercher dans {{label}}…",
@@ -1800,17 +1801,19 @@
       "title": "Heure locale"
     },
     "invite": {
-      "panelTitle": "Inviter",
-      "tip": "Inviter des amis",
+      "panelTitle": "Ajouter un ami",
+      "tip": "Ajouter un ami",
       "inRoom": "Inviter des amis dans {{chan}}",
       "inRoomSub": "Un lien à partager (WhatsApp, Discord…). Aucun compte requis.",
-      "duel": "Défier un ami aux échecs",
-      "duelSub": "Il clique, il joue contre toi — arbitré par GameServ, sans inscription.",
+      "search": "Pseudo présent sur le salon…",
+      "add": "Ajouter",
+      "already": "Déjà ami",
+      "noMatch": "Aucun membre ne correspond.",
+      "seeFriends": "Voir mes amis",
       "shared": "Lien partagé ✓",
       "copied": "Lien copié ✓ — colle-le où tu veux",
       "copyThis": "Copie ce lien :",
-      "roomShare": "Rejoins-moi sur {{chan}} · {{brand}}",
-      "duelShare": "Défi aux échecs sur {{brand}}"
+      "roomShare": "Rejoins-moi sur {{chan}} · {{brand}}"
     },
     "games": {
       "title": "Jeux",

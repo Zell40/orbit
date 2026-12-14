@@ -18,7 +18,20 @@ export function toggleFriendsPanel(rect: DOMRect): void {
   if (store.open) bus.emit('orbit:panel', 'friends');
   notify();
 }
+
+/** Open the friends panel (optionally anchored); used by the invite popover link. */
+export function openFriendsPanel(rect?: DOMRect | null): void {
+  if (rect) store.anchor = rect;
+  else {
+    const tab = document.querySelector<HTMLElement>('[data-orbit-panel="friends"]');
+    store.anchor = tab?.getBoundingClientRect() ?? store.anchor;
+  }
+  store.open = true;
+  bus.emit('orbit:panel', 'friends');
+  notify();
+}
 bus.on('orbit:panel', (id) => { if (id !== 'friends') close(); });
+bus.on('orbit:friends-open', () => openFriendsPanel());
 
 export function FriendsPanel() {
   const open = useSyncExternalStore((cb) => { store.subs.add(cb); return () => store.subs.delete(cb); }, () => store.open);

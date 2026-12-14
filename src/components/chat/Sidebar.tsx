@@ -325,7 +325,7 @@ function TabFriends() {
   const online = useActiveChat((s) => s.friendsOnline);
   const onlineCount = friends.filter((f) => online[f.toLowerCase()]).length;
   return (
-    <button className="tab" onClick={(e) => toggleFriendsPanel(e.currentTarget.getBoundingClientRect())} aria-label={t('nav.friends')}>
+    <button className="tab" data-orbit-panel="friends" onClick={(e) => toggleFriendsPanel(e.currentTarget.getBoundingClientRect())} aria-label={t('nav.friends')}>
       <span className="tab__ic"><Icon name="users" />{onlineCount > 0 && <span className="tab__badge">{onlineCount}</span>}</span>
       <span className="tab__lb">{t('nav.friends')}</span>
     </button>

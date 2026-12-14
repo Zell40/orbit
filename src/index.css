@@ -2040,6 +2040,7 @@ html[data-actions="off"] .msg-actions { display: none; }
     border-radius: 999px; background: var(--bg-soft); color: var(--muted);
     font-size: .85rem; font-weight: 700; letter-spacing: 0; text-transform: none;
   }
+  .members__count-word { font-weight: 650; color: var(--faint); }
 }
 .members__aslbtn {
   flex: none; width: 2rem; height: 2rem; border-radius: 9px;
@@ -4155,6 +4156,53 @@ html[data-density="compact"] .sysline { padding-top: .06rem; padding-bottom: .06
 
 /* pinned-messages popover */
 .nmenu__pop--pins { width: 300px; max-height: 60vh; overflow-y: auto; }
+.nmenu__pop--invite { width: min(320px, calc(100vw - 1rem)); padding: .45rem; }
+.oinv__search { padding: .25rem .35rem .45rem; }
+.oinv__in {
+  width: 100%; box-sizing: border-box; border: 1px solid var(--border);
+  background: var(--bg-soft); color: var(--ink); font: inherit; font-size: .88rem;
+  border-radius: 10px; padding: .55rem .7rem; outline: none;
+}
+.oinv__in:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft, rgba(20,82,204,.14)); }
+.oinv__empty { color: var(--muted); font-size: .8rem; text-align: center; padding: .55rem .4rem .7rem; }
+.oinv__list { list-style: none; margin: 0; padding: 0 0 .35rem; max-height: min(42vh, 280px); overflow-y: auto; }
+.oinv__row { display: flex; align-items: center; gap: .55rem; padding: .28rem .35rem; border-radius: 10px; }
+.oinv__row:hover { background: var(--bg-soft); }
+.oinv__av {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  color: #fff; font-size: .78rem; font-weight: 800; overflow: hidden;
+}
+.oinv__av--img { background: var(--bg-soft-2); }
+.oinv__av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.oinv__who {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .05rem;
+  border: 0; background: transparent; color: var(--ink); text-align: left; padding: 0; cursor: pointer; font: inherit;
+}
+.oinv__who:disabled { cursor: default; }
+.oinv__who b { font-size: .88rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oinv__who span { font-size: .72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oinv__add {
+  flex: none; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--bg-soft); color: var(--accent-d, var(--accent)); font: inherit; font-weight: 800;
+  cursor: pointer; display: grid; place-items: center;
+}
+.oinv__add:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+.oinv__add.is-on, .oinv__add:disabled { color: var(--online-d, #1a7f4b); cursor: default; }
+.oinv__share { margin-top: .15rem; }
+.oinv__done { padding: .35rem .45rem .55rem; }
+.oinv__done-msg { font-size: .78rem; color: var(--online-d, #1a7f4b); font-weight: 650; margin-bottom: .3rem; }
+.oinv__link {
+  width: 100%; box-sizing: border-box; padding: .45rem .55rem; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg-soft); color: var(--ink);
+  font: .76rem/1.3 ui-monospace, "SF Mono", Menlo, monospace;
+}
+.oinv__friends {
+  display: block; width: 100%; margin-top: .2rem; padding: .55rem .6rem .35rem;
+  border: 0; border-top: 1px solid var(--border); background: transparent;
+  color: var(--accent-d, var(--accent)); font: inherit; font-size: .84rem; font-weight: 700;
+  text-align: center; cursor: pointer;
+}
+.oinv__friends:hover { text-decoration: underline; text-underline-offset: 3px; }
 .nmenu__item--danger b, .nmenu__item--danger .nmenu__ic { color: var(--danger); }
 /* Shared nav-panel chrome — matches the radio/games window (card + header + close),
    anchored above its footer tab. Rises in via @keyframes rise. */
