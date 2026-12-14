@@ -232,9 +232,13 @@
     },
     "friends": {
       "title": "Amis",
+      "titleSite": "Mes amis",
       "noFriends": "Aucun ami pour l'instant.",
       "sub": "Ajoute des pseudos pour être prévenu quand ils se connectent au tchat. 🔔",
       "add": "Ajouter",
+      "addSection": "Ajouter un ami",
+      "searchHint": "Pseudo, compte, e-mail, nom ou prénom",
+      "searchHelp": "Un compte est proposé à chaque lettre.",
       "online": "en ligne",
       "offline": "hors ligne",
       "dm": "Message privé",

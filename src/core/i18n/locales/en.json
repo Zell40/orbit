@@ -232,9 +232,13 @@
     },
     "friends": {
       "title": "Friends",
+      "titleSite": "My friends",
       "noFriends": "No friends yet.",
       "sub": "Add nicknames to be notified when they connect to the chat. 🔔",
       "add": "Add",
+      "addSection": "Add a friend",
+      "searchHint": "Nickname, account, e-mail, first or last name",
+      "searchHelp": "Suggestions appear as you type.",
       "online": "online",
       "offline": "offline",
       "dm": "Direct message",
