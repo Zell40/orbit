@@ -262,7 +262,8 @@ export function FriendsPanel() {
     Number(!!online[b.toLowerCase()]) - Number(!!online[a.toLowerCase()]) || a.localeCompare(b, 'fr'));
 
   const a = store.anchor, W = window.innerWidth, H = window.innerHeight;
-  const PW = Math.min(420, Math.max(320, Math.floor(W * 0.92)));
+  // Same envelope width as the Django « Mes amis » panel (~36rem).
+  const PW = Math.min(Math.round(36 * 16), Math.max(360, W - 24));
   const style = a
     ? { width: PW, left: Math.round(Math.min(Math.max(a.left + a.width / 2 - PW / 2, 8), W - PW - 8)), bottom: Math.round(H - a.top + 10) }
     : { width: PW, right: 14, bottom: 74 };
@@ -345,15 +346,17 @@ export function FriendsPanel() {
                           {card?.detail ? <span className="friend__detail">{card.detail}</span> : null}
                         </span>
                       </div>
-                      <button type="button" className="friend__act" title={t('modals.friends.dm')} onClick={() => { openQuery(f); close(); }}>
-                        <Icon name="message" size={17} />
-                      </button>
-                      <button type="button" className="friend__act" title={t('modals.friends.profile')} onClick={() => { openUser(f); close(); }}>
-                        <Icon name="user" size={17} />
-                      </button>
-                      <button type="button" className="friend__act friend__act--rm" title={t('modals.friends.remove')} onClick={() => void removeOne(f)}>
-                        <Icon name="close" size={15} />
-                      </button>
+                      <span className="friend__acts">
+                        <button type="button" className="friend__act" title={t('modals.friends.dm')} onClick={() => { openQuery(f); close(); }}>
+                          <Icon name="message" size={17} />
+                        </button>
+                        <button type="button" className="friend__act" title={t('modals.friends.profile')} onClick={() => { openUser(f); close(); }}>
+                          <Icon name="user" size={17} />
+                        </button>
+                        <button type="button" className="friend__act friend__act--rm" title={t('modals.friends.remove')} onClick={() => void removeOne(f)}>
+                          <Icon name="close" size={15} />
+                        </button>
+                      </span>
                     </li>
                   );
                 })}
