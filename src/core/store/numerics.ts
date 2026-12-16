@@ -758,6 +758,11 @@ export function makeNumerics({ get, set, helpers, closedChannels, lastCantSend, 
       });
       return true;
     }
+    // PINS is ChanServ-only (cs_pins). A stale plugin that still sends a raw
+    // client command must not fill Status with "Commande inconnue" + beep.
+    if (msg.command === '421' && /^PINS$/i.test(msg.params[1] || '')) {
+      return true;
+    }
 
     // Every remaining numeric is recognised (see irc/numerics.ts) and routed:
     // errors → a visible ⚠ line where the user is looking; everything else →

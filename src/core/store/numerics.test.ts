@@ -264,6 +264,13 @@ describe('store numerics handler', () => {
     expect(server.some((t) => t.includes('Harry'))).toBe(true);
   });
 
+  it('421 for a raw PINS command stays quiet (ChanServ owns that verb)', () => {
+    const { handleNumerics, sys, server } = setup({ active: '#x' });
+    expect(handleNumerics(mk('421', ['me', 'PINS', 'Unknown command']))).toBe(true);
+    expect(sys).toHaveLength(0);
+    expect(server).toHaveLength(0);
+  });
+
   it('730 notifies a friend only after they were known offline, not on the first snapshot', () => {
     const { handleNumerics, state } = setup({
       friends: ['Bob'],
